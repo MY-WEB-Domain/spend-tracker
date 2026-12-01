@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{if(localStorage.getItem("spend_pin_v1"))document.documentElement.classList.add("haspin")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spend Tracker</title>
 <style>
@@ -71,7 +72,8 @@ label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(
 details.fl summary{cursor:pointer;font-weight:600;list-style:none}details.fl summary::-webkit-details-marker{display:none}
 svg.ch{width:100%;height:auto;display:block}.ax{fill:var(--mut);font-size:11px}.gl{stroke:var(--bd)}
 .lg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin:6px 0}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-#lockscreen{position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;text-align:center}
+html.haspin #lockscreen{display:flex}
+#lockscreen{position:fixed;inset:0;background:var(--bg);z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;text-align:center}
 #lockscreen form{display:flex;flex-direction:column;gap:10px;width:min(280px,100%)}
 #pin{text-align:center;font-size:22px;letter-spacing:6px}#lkerr{color:var(--bad);min-height:18px;font-size:13px}
 #setup{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;align-items:center;justify-content:center;padding:18px}
@@ -166,6 +168,18 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
 .trendPoint:hover{paint-order:stroke fill}
 @media(max-width:520px){.trendChart{min-height:190px}.lg{flex-wrap:wrap;row-gap:6px}}
 
+/* Daily spend panel beside the monthly total */
+.heroTop{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+#heroMain{min-width:0}
+#dayPanel{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;min-width:210px;flex:0 1 250px}
+#dayPanel small{opacity:.85}
+.dayNav{display:flex;align-items:center;gap:6px;margin:5px 0}
+.dayNav button{width:30px;height:30px;border-radius:50%;padding:0;background:rgba(255,255,255,.22);color:#fff;border:0;font-size:16px}
+.dayNav button:disabled{opacity:.35;cursor:default}
+.dayNav input{flex:1;min-width:0;background:rgba(255,255,255,.22);color:#fff;border:0;padding:5px 8px;color-scheme:dark}
+.dayBig{font-size:30px;font-weight:700;line-height:1.15}
+@media(max-width:600px){#dayPanel{flex:1 1 100%}}
+
 </style>
 
 <meta name="theme-color" content="#141514">
@@ -193,7 +207,18 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
 
   <div class="mnav"><button id="prev" aria-label="Previous month">‹</button><span id="mlabel"></span><button id="next" aria-label="Next month">›</button><input type="month" id="month" hidden></div>
 
-  <div class="card hero" id="hero"></div>
+  <div class="card hero" id="hero">
+    <div class="heroTop">
+      <div id="heroMain"></div>
+      <div id="dayPanel">
+        <small>Daily spend</small>
+        <div class="dayNav"><button type="button" id="dprev" aria-label="Previous day">‹</button><input type="date" id="dayPick" aria-label="Choose a date"><button type="button" id="dnext" aria-label="Next day">›</button></div>
+        <div class="dayBig" id="dayTotal">₹0</div>
+        <div id="dayCmp"></div>
+      </div>
+    </div>
+    <div id="heroRows"></div>
+  </div>
 
   <div class="card" id="addExpense">
     <h2>Add an expense</h2>
@@ -299,9 +324,10 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
 
 <script>
 "use strict";
-const CATS=["Mobile Recharge","Daily Expenses","Outfit/Grooming","Subscriptions/Monthly","Daily Food Expenses","Room Rent","Petrol","Travel","Home","Grocery","EB (Electricity)","Monthly Savings","Other Expenses","Company Expenses"];
+const CATS=["Mobile Recharge","Daily Expenses","Outfit/Grooming","Subscriptions/Monthly","Room Rent","Petrol","Travel","Grocery","EB (Electricity)","Monthly Savings","Other Expenses","Company Expenses"];
 const COL=["#3b82f6","#f59e0b","#8b5cf6","#ef4444","#0f9d7a","#f97316","#06b6d4","#84cc16","#eab308","#64748b","#ec4899","#a855f7"];
-const colOf=c=>COL[Math.max(0,CATS.indexOf(c))];
+const EXTRA=["#14b8a6","#e11d48","#7c3aed","#0ea5e9","#a3e635","#fb7185"];
+const colOf=c=>{const i=CATS.indexOf(c);return i>=0?COL[i]:EXTRA[Math.abs([...String(c)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7))%EXTRA.length]};
 const MODES=["Bank / UPI","Cash","Credit Card MB","Credit Card SG"];
 const SAV="Monthly Savings", DATA_KEY="spend_v2_cache", URL_KEY="spend_v2_url", API_KEY="spend_v2_api", PIN_KEY="spend_pin_v1";
 let E=[], SAL=[], OI=[], CARDS=[], CARDBILLS=[], busy=false, paymentEditing=false, lockMode="enter", tempPin="", view="all", showAll=false, incomeFormMonth="";
@@ -333,7 +359,9 @@ function mtd(m,cur,prv){const p=prevM(m),n=dim(m),pn=dim(p),isNow=m===today.slic
 
 let PIE=[],PT=0;
 function renderDonut(cs,ps,tot){
- const rs=CATS.filter(c=>c!==SAV).map(c=>({c,a:sum(cs.filter(e=>e.cat===c)),b:sum(ps.filter(e=>e.cat===c))})).filter(r=>r.a>0).sort((x,y)=>y.a-x.a);
+ const names=[...new Set([...CATS.filter(c=>c!==SAV),...cs.map(e=>e.cat)])].filter(c=>c&&c!==SAV);
+ const rs=names.map(c=>({c,a:sum(cs.filter(e=>e.cat===c)),b:sum(ps.filter(e=>e.cat===c))})).filter(r=>r.a>0).sort((x,y)=>y.a-x.a);
+ tot=rs.reduce((s,r)=>s+r.a,0);
  PIE=rs;PT=tot;hideTip();
  if(!rs.length){$("donut").innerHTML='<p class="mut" style="margin:30px 0">No spends yet this month.</p>';$("legend").innerHTML="";$("categoryBarChart").innerHTML='<p class="mut">No category data for this month.</p>';return}
  const R=78,C=2*Math.PI*R;let off=0;
@@ -385,8 +413,9 @@ function renderIncomeCharts(m,cur){
  const salary=incomeAmount(SAL,m),other=incomeAmount(OI,m),income=salary+other;
  const allOut=sum(cur); // Includes Monthly Savings and every payment mode.
  const available=income-allOut;
- const modeItems=MODES.map((mode,i)=>({label:mode,value:sum(cur.filter(e=>e.mode===mode)),color:["#0f8f6f","#f59e0b","#3b82f6","#8b5cf6"][i]}));
- drawMiniPie("modePie","modeLegend",modeItems,allOut,"Spend",fmtPct(income?allOut/income*100:0),income||allOut);
+ const modeNames=[...new Set([...MODES,...cur.map(e=>e.mode)])].filter(Boolean),modeColors=["#0f8f6f","#f59e0b","#3b82f6","#8b5cf6","#14b8a6","#e11d48","#0ea5e9"];
+ const modeItems=modeNames.map((mode,i)=>({label:mode,value:sum(cur.filter(e=>e.mode===mode)),color:modeColors[i%modeColors.length]}));
+ drawMiniPie("modePie","modeLegend",modeItems,modeItems.reduce((a,x)=>a+x.value,0),"Spend",fmtPct(income?allOut/income*100:0),income||allOut);
  const spent=Math.max(0,allOut),balance=Math.max(0,available),over=Math.max(0,-available);
  const balItems=available>=0?[{label:"Expenses & savings",value:spent,color:"#f59e0b"},{label:"Available balance",value:balance,color:"#0f8f6f"}].filter(x=>x.value>0):[{label:"Income",value:income,color:"#0f8f6f"},{label:"Overspent",value:over,color:"#c2362d"}].filter(x=>x.value>0);
  drawMiniPie("balancePie","balanceLegend",balItems,balItems.reduce((a,x)=>a+x.value,0),"Income share","100%",income||allOut);
@@ -532,17 +561,37 @@ function renderList(cur){
  $("list").innerHTML=shown.length?shown.map(e=>`<div class="it"><i class="dot" style="background:${colOf(e.cat)}"></i><div class="im"><b>${esc(e.cat)}</b><small>${esc(e.date)} · ${esc(e.mode)}${e.note?" · "+esc(e.note):""}</small></div><div class="ia">${fmt(e.amt)}${e.unn?'<span class="tag">unnecessary</span>':""}</div><button class="g" data-d="${esc(e.id)}" aria-label="Delete">✕</button></div>`).join(""):'<p class="mut">'+(view==="un"?"Nothing flagged as unnecessary.":"No entries for this month.")+"</p>";
  $("more").textContent=l.length>8?(showAll?"Show fewer":`Show all ${l.length}`):"";$("more").style.display=l.length>8?"inline-block":"none";
 }
+let dayView="";
+function shiftDay(d,k){const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+k);return isoLocal(x)}
+function renderDay(m,cur){
+ const last=m+"-"+String(dim(m)).padStart(2,"0");
+ if(!dayView||!dayView.startsWith(m)){
+  const ds=spend(cur).map(e=>String(e.date)).sort();
+  dayView=m===today.slice(0,7)?today:(ds.length?ds[ds.length-1]:m+"-01");
+ }
+ const dp=$("dayPick");dp.min=m+"-01";dp.max=last;
+ if(document.activeElement!==dp)dp.value=dayView;
+ const day=d=>sum(spend(E.filter(e=>String(e.date)===d))),pd=shiftDay(dayView,-1),t=day(dayView),pt=day(pd);
+ const n=spend(cur).filter(e=>String(e.date)===dayView).length;
+ const lab=d=>new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+ $("dayTotal").textContent=fmt(t);
+ $("dayCmp").innerHTML=`${badge(t,pt)} <small>vs ${lab(pd)} (${fmt(pt)}) · ${n} ${n===1?"entry":"entries"}</small>`;
+ $("dprev").disabled=dayView<=m+"-01";$("dnext").disabled=dayView>=last;
+}
+$("dprev").onclick=()=>{dayView=shiftDay(dayView,-1);render()};
+$("dnext").onclick=()=>{dayView=shiftDay(dayView,1);render()};
+$("dayPick").onchange=ev=>{if(ev.target.value)dayView=ev.target.value;render()};
 function render(){
  const m=$("month").value||today.slice(0,7),p=prevM(m),cur=inM(m),prv=inM(p),cs=spend(cur),ps=spend(prv),tot=sum(cs),ptot=sum(ps);
  const unT=sum(cs.filter(e=>e.unn)),punT=sum(ps.filter(e=>e.unn)),sv=sum(cur.filter(e=>e.cat===SAV)),M=mtd(m,cur,prv),salary=incomeAmount(SAL,m),other=incomeAmount(OI,m),income=salary+other,allOut=sum(cur),balance=income-allOut;
  $("mlabel").textContent=mlabel(m);
- $("hero").innerHTML=`<small>Spent in ${mlabel(m)}</small><div class="big">${fmt(tot)}</div>
+ $("heroMain").innerHTML=`<small>Spent in ${mlabel(m)}</small><div class="big">${fmt(tot)}</div>
   <div>${badge(tot,ptot)} <small>vs ${mlabel(p)} (${fmt(ptot)})</small></div>
-  ${M.isNow?`<div style="margin-top:6px"><small>Same days last month: ${fmt(M.prev)}</small> ${badge(M.cur,M.prev)}</div>`:""}
-  <div class="row"><div class="mini"><small>Unnecessary</small><b>${fmt(unT)}</b><small>${tot?Math.round(unT/tot*100):0}% of spend ${punT||unT?badge(unT,punT):""}</small></div><div class="mini"><small>Saved</small><b>${fmt(sv)}</b><small>last month ${fmt(sum(prv.filter(e=>e.cat===SAV)))}</small></div></div>
+  ${M.isNow?`<div style="margin-top:6px"><small>Same days last month: ${fmt(M.prev)}</small> ${badge(M.cur,M.prev)}</div>`:""}`;
+ $("heroRows").innerHTML=`<div class="row"><div class="mini"><small>Unnecessary</small><b>${fmt(unT)}</b><small>${tot?Math.round(unT/tot*100):0}% of spend ${punT||unT?badge(unT,punT):""}</small></div><div class="mini"><small>Saved</small><b>${fmt(sv)}</b><small>last month ${fmt(sum(prv.filter(e=>e.cat===SAV)))}</small></div></div>
   <div class="row"><div class="mini"><small>Income spent</small><b>${income?fmtPct(allOut/income*100):"0%"}</b></div><div class="mini"><small>Income remaining</small><b>${income?fmtPct(balance/income*100):"0%"}</b></div></div>
   <div class="row">${monthlyCardTile("Credit Card MB",22,m)}${monthlyCardTile("Credit Card SG",23,m)}</div>`;
- renderIncomeForm(m);renderCreditCards();renderCardBillHistory();renderDonut(cs,ps,tot);renderIncomeCharts(m,cur);renderFlow(M,m);renderList(cur);
+ renderDay(m,cur);renderIncomeForm(m);renderCreditCards();renderCardBillHistory();renderDonut(cs,ps,tot);renderIncomeCharts(m,cur);renderFlow(M,m);renderList(cur);
  $("modes").innerHTML=MODES.map(x=>{const a=sum(cs.filter(e=>e.mode===x)),b=sum(ps.filter(e=>e.mode===x));return`<div class="chip"><small>${esc(x)}</small><b>${fmt(a)}</b><br>${badge(a,b)}</div>`}).join("");
 }
 $("prev").onclick=()=>{$("month").value=shiftM($("month").value,-1);showAll=false;render()};
@@ -597,7 +646,7 @@ function newId(){return Date.now().toString(36)+Math.random().toString(36).slice
 function put(e){return writeAndVerify("add",e,list=>list.some(x=>x.id===e.id))}
 $("f").onsubmit=ev=>{ev.preventDefault();const date=$("date").value,amt=Number($("amt").value);if(!date||!Number.isFinite(amt)||amt<0){alert("Enter a valid date and amount.");return}
  const e={id:newId(),date,amt,cat:$("cat").value,mode:$("mode").value,note:$("note").value.trim(),unn:$("unn").checked,created:new Date().toISOString()};
- $("amt").value="";$("note").value="";$("unn").checked=false;$("month").value=date.slice(0,7);$("amt").focus();put(e)};
+ $("amt").value="";$("note").value="";$("unn").checked=false;$("month").value=date.slice(0,7);dayView=date;$("amt").focus();put(e)};
 $("incomeForm").onsubmit=async ev=>{ev.preventDefault();const month=$("month").value||today.slice(0,7),salary=Number($("salaryAmt").value||0),otherIncome=Number($("otherIncomeAmt").value||0);if(!Number.isFinite(salary)||salary<0||!Number.isFinite(otherIncome)||otherIncome<0){alert("Enter valid non-negative income amounts.");return}await saveMonthlyIncome(month,salary,otherIncome)};
 $("creditForm").onsubmit=async ev=>{ev.preventDefault();const cards=[{name:"Credit Card MB",limit:Number($("mbLimit").value||0)},{name:"Credit Card SG",limit:Number($("sgLimit").value||0)}];if(cards.some(c=>!Number.isFinite(c.limit)||c.limit<0)){alert("Enter valid non-negative credit limits.");return}await saveCreditCards(cards)};
 async function saveMonthlyIncome(month,salary,otherIncome){
@@ -766,13 +815,14 @@ $("saveView").onclick=()=>{
 applyView(readView());
 
 async function start(){
+ // Decide about the PIN lock first, before any network wait, so it never flashes when disabled.
+ if(getPin())showLock("enter");else unlock();
  render();
  if(!config().url||!config().key){showConfig();setStatus("Setup required · connect Google Sheets")}
  else await refreshCloud();
  setInterval(()=>{if(document.visibilityState==="visible"&&!busy&&!paymentEditing&&config().url)refreshCloud(true)},15000);
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!paymentEditing&&config().url)refreshCloud(true)});
  window.addEventListener("focus",()=>{if(!paymentEditing&&config().url)refreshCloud(true)});
- if(getPin())showLock("enter");else unlock();
 }
 if(matchMedia("(min-width:960px)").matches)document.querySelector("details.fl").open=true;
 start();
