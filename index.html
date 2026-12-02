@@ -484,7 +484,7 @@ function renderCreditCards(){
  // Limits are intentionally never populated into the entry fields.
  // They remain at zero in the UI; saved values stay in Google Sheets.
  const mb=creditCard("Credit Card MB"),sg=creditCard("Credit Card SG");
- const mbCycle=billingCycle(22),sgCycle=billingCycle(23);
+ const mbCycle=billingCycle(22),sgCycle=billingCycle(21);
  const mbSpent=cardCycleSpend("Credit Card MB",mbCycle),sgSpent=cardCycleSpend("Credit Card SG",sgCycle);
  const cardHtml=(name,cycle,limit,spent)=>`<div class="chip"><small>${esc(name)}</small><b>${fmt(spent)}</b><small>Current-cycle outstanding</small></div>`;
  $("creditSummary").innerHTML=cardHtml("Credit Card MB",mbCycle,mb.limit,mbSpent)+cardHtml("Credit Card SG",sgCycle,sg.limit,sgSpent);
@@ -590,7 +590,7 @@ function render(){
   ${M.isNow?`<div style="margin-top:6px"><small>Same days last month: ${fmt(M.prev)}</small> ${badge(M.cur,M.prev)}</div>`:""}`;
  $("heroRows").innerHTML=`<div class="row"><div class="mini"><small>Unnecessary</small><b>${fmt(unT)}</b><small>${tot?Math.round(unT/tot*100):0}% of spend ${punT||unT?badge(unT,punT):""}</small></div><div class="mini"><small>Saved</small><b>${fmt(sv)}</b><small>last month ${fmt(sum(prv.filter(e=>e.cat===SAV)))}</small></div></div>
   <div class="row"><div class="mini"><small>Income spent</small><b>${income?fmtPct(allOut/income*100):"0%"}</b></div><div class="mini"><small>Income remaining</small><b>${income?fmtPct(balance/income*100):"0%"}</b></div></div>
-  <div class="row">${monthlyCardTile("Credit Card MB",22,m)}${monthlyCardTile("Credit Card SG",23,m)}</div>`;
+  <div class="row">${monthlyCardTile("Credit Card MB",22,m)}${monthlyCardTile("Credit Card SG",21,m)}</div>`;
  renderDay(m,cur);renderIncomeForm(m);renderCreditCards();renderCardBillHistory();renderDonut(cs,ps,tot);renderIncomeCharts(m,cur);renderFlow(M,m);renderList(cur);
  $("modes").innerHTML=MODES.map(x=>{const a=sum(cs.filter(e=>e.mode===x)),b=sum(ps.filter(e=>e.mode===x));return`<div class="chip"><small>${esc(x)}</small><b>${fmt(a)}</b><br>${badge(a,b)}</div>`}).join("");
 }
