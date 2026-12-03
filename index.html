@@ -66,7 +66,7 @@ label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chip{background:var(--bg);border-radius:12px;padding:10px 12px}.chip small{display:block;color:var(--mut)}.chip b{font-size:16px}
 .tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{border-radius:99px;padding:5px 14px;font-size:13px}.tabs button.on{background:var(--acs);color:var(--ac);border-color:transparent;font-weight:600}
-.it{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}.it:last-child{border:0}
+.entryHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.entryFilter{font-size:12px;color:var(--ac);font-weight:600}.it{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}.it:last-child{border:0}
 .im{flex:1;min-width:0}.im small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ia{font-weight:600;white-space:nowrap}.tag{background:#fff1d6;color:#7a5200;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:6px}
 details.fl summary{cursor:pointer;font-weight:600;list-style:none}details.fl summary::-webkit-details-marker{display:none}
@@ -113,8 +113,8 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
 .mnav{justify-content:flex-start}
 }
 @media(min-width:1500px){main{max-width:1500px}}
-.miniSlice{transition:opacity .14s,stroke-width .14s;cursor:pointer}.miniPie:has(.miniSlice:hover) .miniSlice:not(:hover){opacity:.28}.miniSlice:hover,.miniSlice.on{stroke-width:34;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}.miniSlice.off,.pir.off{opacity:.28}.pir.on{background:var(--acs);border-radius:7px}.sl{transition:opacity .15s,stroke-width .15s;cursor:pointer}.sl.on{stroke-width:38}.sl.off{opacity:.28}
-.lr{transition:opacity .15s,background .15s;border-radius:8px;padding-left:6px;padding-right:6px;cursor:default}.lr.on{background:var(--acs)}.lr.off{opacity:.45}
+.miniSlice{transition:opacity .14s,stroke-width .14s;cursor:pointer;pointer-events:stroke}.miniPie:has(.miniSlice:hover) .miniSlice:not(:hover){opacity:.28}.miniSlice:hover,.miniSlice.on{stroke-width:34;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}.miniSlice.off,.pir.off{opacity:.28}.pir.on{background:var(--acs);border-radius:7px}.pir[role="button"]:focus{outline:2px solid var(--ac);outline-offset:2px}.sl{transition:opacity .15s,stroke-width .15s;cursor:pointer;pointer-events:stroke;stroke-linecap:butt}.sl.on{stroke-width:38}.sl.off{opacity:.28}
+.lr{transition:opacity .15s,background .15s;border-radius:8px;padding-left:6px;padding-right:6px;cursor:pointer}.catBarRow{cursor:pointer}.lr.on{background:var(--acs)}.lr.off{opacity:.45}
 #tip{position:fixed;display:none;z-index:60;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none;font-size:13px;line-height:1.5}
 
 .billTableWrap{overflow-x:auto;margin-top:12px}table.billTable{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}table.billTable th,table.billTable td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}table.billTable th{color:var(--mut);font-weight:600;white-space:nowrap}table.billTable input{width:120px;max-width:100%;padding:7px 8px}table.billTable input[type=date]{width:145px}table.billTable button{padding:7px 10px;font-size:12px}.billStatus{font-weight:700}.billStatus.paid{color:var(--good)}.billStatus.partial{color:#b7791f}.billStatus.unpaid{color:var(--bad)}
@@ -242,7 +242,7 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
   <div class="card" id="paidFrom"><h2>Paid from</h2><div class="chips" id="modes"></div></div>
 
   <div class="card" id="entriesCard">
-    <h2>Entries</h2>
+    <div class="entryHead"><h2>Entries</h2><span id="entryFilterLabel" class="entryFilter">All entries</span><button id="clearEntryFilter" class="g" type="button" hidden>Clear filter ×</button></div>
     <div class="tabs"><button id="tAll" class="on">All</button><button id="tUn">Unnecessary</button></div>
     <div id="list"></div><div style="text-align:center;margin-top:6px"><button class="g" id="more"></button></div>
   </div>
@@ -330,7 +330,7 @@ const EXTRA=["#14b8a6","#e11d48","#7c3aed","#0ea5e9","#a3e635","#fb7185"];
 const colOf=c=>{const i=CATS.indexOf(c);return i>=0?COL[i]:EXTRA[Math.abs([...String(c)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7))%EXTRA.length]};
 const MODES=["Bank / UPI","Cash","Credit Card MB","Credit Card SG"];
 const SAV="Monthly Savings", DATA_KEY="spend_v2_cache", URL_KEY="spend_v2_url", API_KEY="spend_v2_api", PIN_KEY="spend_pin_v1";
-let E=[], SAL=[], OI=[], CARDS=[], CARDBILLS=[], busy=false, paymentEditing=false, lockMode="enter", tempPin="", view="all", showAll=false, incomeFormMonth="";
+let E=[], SAL=[], OI=[], CARDS=[], CARDBILLS=[], busy=false, paymentEditing=false, lockMode="enter", tempPin="", view="all", showAll=false, incomeFormMonth="", entryFilter=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
@@ -357,6 +357,21 @@ function badge(c,p){if(!p&&!c)return'<span class="pl pf">–</span>';if(!p)retur
 function cum(list,m){const n=dim(m),a=Array(n+1).fill(0);spend(list).forEach(e=>{const d=parseInt(String(e.date).slice(8,10),10);if(d>=1&&d<=n)a[d]+=Number(e.amt)||0});for(let i=1;i<=n;i++)a[i]+=a[i-1];return a}
 function mtd(m,cur,prv){const p=prevM(m),n=dim(m),pn=dim(p),isNow=m===today.slice(0,7),d=isNow?Number(today.slice(8,10)):n,cc=cum(cur,m),pc=cum(prv,p);return{p,n,pn,isNow,d,cc,pc,cur:cc[d],prev:pc[Math.min(d,pn)]}}
 
+// Allocate a minimum angular width to tiny slices, taking that space
+// proportionally from larger slices. Values/percentages remain unchanged.
+function allocatePieArcs(values,total,circumference,minAngleDeg=6){
+ const raw=values.map(v=>total>0?(v/total)*circumference:0);
+ const n=raw.length;if(!n)return [];
+ const floor=Math.min(circumference*minAngleDeg/360,circumference/n*0.82);
+ const result=Array(n).fill(0),small=[];let remaining=circumference;
+ raw.forEach((v,i)=>{if(v<floor){result[i]=floor;remaining-=floor}else small.push(i)});
+ const weight=small.reduce((a,i)=>a+raw[i],0);
+ if(small.length){small.forEach(i=>result[i]=weight>0?remaining*raw[i]/weight:remaining/small.length)}
+ else{const sum=raw.reduce((a,v)=>a+v,0);raw.forEach((v,i)=>result[i]=sum?circumference*v/sum:circumference/n)}
+ // Correct floating-point drift so the last slice ends exactly at the start.
+ const drift=circumference-result.reduce((a,v)=>a+v,0);result[result.length-1]+=drift;
+ return result;
+}
 let PIE=[],PT=0;
 function renderDonut(cs,ps,tot){
  const names=[...new Set([...CATS.filter(c=>c!==SAV),...cs.map(e=>e.cat)])].filter(c=>c&&c!==SAV);
@@ -364,8 +379,8 @@ function renderDonut(cs,ps,tot){
  tot=rs.reduce((s,r)=>s+r.a,0);
  PIE=rs;PT=tot;hideTip();
  if(!rs.length){$("donut").innerHTML='<p class="mut" style="margin:30px 0">No spends yet this month.</p>';$("legend").innerHTML="";$("categoryBarChart").innerHTML='<p class="mut">No category data for this month.</p>';return}
- const R=78,C=2*Math.PI*R;let off=0;
- const arcs=rs.map((r,k)=>{const len=r.a/tot*C,d=Math.max(len-1.5,0.5),s=`<circle class="sl" data-i="${k}" cx="105" cy="105" r="${R}" fill="none" stroke="${colOf(r.c)}" stroke-width="30" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 105 105)"></circle>`;off+=len;return s}).join("");
+ const R=78,C=2*Math.PI*R,arcLengths=allocatePieArcs(rs.map(r=>r.a),tot,C,14);let off=0;
+ const arcs=rs.map((r,k)=>{const len=arcLengths[k],d=Math.max(0.5,len-1.4),s=`<circle class="sl" data-i="${k}" cx="105" cy="105" r="${R}" fill="none" stroke="${colOf(r.c)}" stroke-width="30" stroke-linecap="butt" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 105 105)"></circle>`;off+=len;return s}).join("");
  $("donut").innerHTML=`<svg class="donut" viewBox="0 0 210 210" role="img" aria-label="Spend by category"><circle cx="105" cy="105" r="${R}" fill="none" stroke="var(--bd)" stroke-width="30"/>${arcs}<text id="ct1" x="105" y="98" text-anchor="middle" font-size="12" fill="var(--mut)"></text><text id="ct2" x="105" y="122" text-anchor="middle" font-size="22" font-weight="700" fill="var(--tx)"></text><text id="ct3" x="105" y="140" text-anchor="middle" font-size="11" fill="var(--mut)"></text></svg>`;
  $("legend").innerHTML=rs.map((r,k)=>`<div class="lr" data-i="${k}"><i class="dot" style="background:${colOf(r.c)}"></i><div class="nm">${esc(r.c)}<small>${Math.round(r.a/tot*100)}% of spend · last month ${fmt(r.b)}</small></div><div class="am">${fmt(r.a)}<br>${badge(r.a,r.b)}</div></div>`).join("");
  const maxVal=Math.max(...rs.map(r=>r.a),1);
@@ -388,24 +403,34 @@ function showTip(i,ev){const r=PIE[i];if(!r){hideTip();return}
 const idxOf=el=>{const t=el&&el.closest?el.closest("[data-i]"):null;return t?Number(t.dataset.i):-1};
 $("donut").addEventListener("mousemove",ev=>{const i=idxOf(ev.target);hl(i);showTip(i,ev)});
 $("donut").addEventListener("mouseleave",()=>{hl(-1);hideTip()});
-$("donut").addEventListener("click",ev=>{const i=idxOf(ev.target);hl(i);if(i<0)hideTip()});
+$("donut").addEventListener("click",ev=>{const i=idxOf(ev.target);hl(i);if(i>=0&&PIE[i])setEntryFilter({type:"category",value:PIE[i].c},PIE[i].c);else hideTip()});
 $("legend").addEventListener("mouseover",ev=>hl(idxOf(ev.target)));
 $("legend").addEventListener("mouseleave",()=>hl(-1));
+$("legend").addEventListener("click",ev=>{const i=idxOf(ev.target);if(i>=0&&PIE[i])setEntryFilter({type:"category",value:PIE[i].c},PIE[i].c)});
 $("categoryBarChart").addEventListener("mouseover",ev=>hl(idxOf(ev.target)));
 $("categoryBarChart").addEventListener("mouseleave",()=>hl(-1));
+$("categoryBarChart").addEventListener("click",ev=>{const i=idxOf(ev.target);if(i>=0&&PIE[i])setEntryFilter({type:"category",value:PIE[i].c},PIE[i].c)});
 function drawMiniPie(targetId,legendId,items,total,centerTop,centerBottom,pctBase=total,baseLabel="of income",centerValueText=null,showLegendPercent=true){
  const target=$(targetId),legend=$(legendId);const vals=items.filter(x=>x.value>0);const colors=["#0f8f6f","#f59e0b","#3b82f6","#8b5cf6","#ef4444"];
  if(!total||!vals.length){target.innerHTML='<p class="mut" style="text-align:center;margin:22px 0">No data yet</p>';legend.innerHTML="";return}
- const r=62,c=2*Math.PI*r;let off=0;
- const arcs=vals.map((x,i)=>{const len=x.value/total*c;const d=Math.max(len-1,0.5),pctValue=(x.value/(pctBase||total))*100,color=x.color||colors[i%colors.length];const el=`<circle class="miniSlice" data-i="${i}" cx="80" cy="80" r="${r}" fill="none" stroke="${color}" stroke-width="25" stroke-dasharray="${d} ${c-d}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${esc(x.label)} · ${showLegendPercent?`${fmtPct(pctValue)} ${baseLabel}`:fmt(x.value)}</title></circle>`;off+=len;return el}).join("");
+ const r=62,c=2*Math.PI*r,arcLengths=allocatePieArcs(vals.map(x=>x.value),total,c,14);let off=0;
+ const arcs=vals.map((x,i)=>{const len=arcLengths[i],d=Math.max(0.5,len-1.1),pctValue=(x.value/(pctBase||total))*100,color=x.color||colors[i%colors.length];const el=`<circle class="miniSlice" data-i="${i}" data-filter-type="${esc(x.filter?.type||"none")}" data-filter-value="${esc(x.filter?.value||"")}" data-filter-label="${esc(x.label)}" cx="80" cy="80" r="${r}" fill="none" stroke="${color}" stroke-width="25" stroke-linecap="butt" stroke-dasharray="${d} ${c-d}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${esc(x.label)} · ${showLegendPercent?`${fmtPct(pctValue)} ${baseLabel}`:fmt(x.value)}</title></circle>`;off+=len;return el}).join("");
  const centerPct=vals.reduce((a,x)=>a+x.value,0)/(pctBase||total)*100;
  target.innerHTML=`<svg class="miniPie" viewBox="0 0 160 160" role="img"><circle cx="80" cy="80" r="62" fill="none" stroke="var(--bd)" stroke-width="25"/>${arcs}<text x="80" y="75" text-anchor="middle" font-size="10" fill="var(--mut)">${esc(centerTop)}</text><text x="80" y="94" text-anchor="middle" font-size="15" font-weight="700" fill="var(--tx)">${centerValueText===null?fmtPct(centerPct):esc(centerValueText)}</text></svg>`;
- legend.innerHTML=vals.map((x,i)=>`<div class="pir" data-i="${i}"><i class="dot" style="background:${x.color||colors[i%colors.length]}"></i><span>${esc(x.label)}${showLegendPercent?` · ${fmtPct(x.value/(pctBase||total)*100)} ${baseLabel}`:` · ${fmt(x.value)}`}</span></div>`).join("");
+ legend.innerHTML=vals.map((x,i)=>`<div class="pir" data-i="${i}" data-filter-type="${esc(x.filter?.type||"none")}" data-filter-value="${esc(x.filter?.value||"")}" data-filter-label="${esc(x.label)}" role="button" tabindex="0" aria-label="Filter entries by ${esc(x.label)}"><i class="dot" style="background:${x.color||colors[i%colors.length]}"></i><span>${esc(x.label)}${showLegendPercent?` · ${fmtPct(x.value/(pctBase||total)*100)} ${baseLabel}`:` · ${fmt(x.value)}`}</span></div>`).join("");
  const section=target.parentElement;
  if(!section.dataset.pieHover){
   section.dataset.pieHover="1";
   section.addEventListener("pointerover",ev=>{const hit=ev.target.closest(".miniSlice,.pir");if(!hit)return;const i=Number(hit.dataset.i);section.querySelectorAll(".miniSlice,.pir").forEach(el=>{const on=Number(el.dataset.i)===i;el.classList.toggle("on",on);el.classList.toggle("off",!on)})});
   section.addEventListener("pointerleave",()=>section.querySelectorAll(".miniSlice,.pir").forEach(el=>el.classList.remove("on","off")));
+  const choosePieItem=ev=>{
+   const hit=ev.target.closest(".miniSlice,.pir");if(!hit)return;
+   const type=hit.dataset.filterType||"none",value=hit.dataset.filterValue||"",label=hit.dataset.filterLabel||"Selected chart item";
+   setEntryFilter({type,value},label);
+  };
+  section.addEventListener("click",choosePieItem);
+  section.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches(".pir")){ev.preventDefault();choosePieItem(ev);}});
+  section.querySelectorAll(".pir").forEach(el=>el.style.cursor="pointer");
  }
 }
 
@@ -414,10 +439,10 @@ function renderIncomeCharts(m,cur){
  const allOut=sum(cur); // Includes Monthly Savings and every payment mode.
  const available=income-allOut;
  const modeNames=[...new Set([...MODES,...cur.map(e=>e.mode)])].filter(Boolean),modeColors=["#0f8f6f","#f59e0b","#3b82f6","#8b5cf6","#14b8a6","#e11d48","#0ea5e9"];
- const modeItems=modeNames.map((mode,i)=>({label:mode,value:sum(cur.filter(e=>e.mode===mode)),color:modeColors[i%modeColors.length]}));
+ const modeItems=modeNames.map((mode,i)=>({label:mode,value:sum(cur.filter(e=>e.mode===mode)),color:modeColors[i%modeColors.length],filter:{type:"mode",value:mode}}));
  drawMiniPie("modePie","modeLegend",modeItems,modeItems.reduce((a,x)=>a+x.value,0),"Spend",fmtPct(income?allOut/income*100:0),income||allOut);
  const spent=Math.max(0,allOut),balance=Math.max(0,available),over=Math.max(0,-available);
- const balItems=available>=0?[{label:"Expenses & savings",value:spent,color:"#f59e0b"},{label:"Available balance",value:balance,color:"#0f8f6f"}].filter(x=>x.value>0):[{label:"Income",value:income,color:"#0f8f6f"},{label:"Overspent",value:over,color:"#c2362d"}].filter(x=>x.value>0);
+ const balItems=available>=0?[{label:"Expenses & savings",value:spent,color:"#f59e0b",filter:{type:"all"}},{label:"Available balance",value:balance,color:"#0f8f6f",filter:{type:"none"}}].filter(x=>x.value>0):[{label:"Income",value:income,color:"#0f8f6f",filter:{type:"all"}},{label:"Overspent",value:over,color:"#c2362d",filter:{type:"none"}}].filter(x=>x.value>0);
  drawMiniPie("balancePie","balanceLegend",balItems,balItems.reduce((a,x)=>a+x.value,0),"Income share","100%",income||allOut);
 }
 function renderIncomeForm(m){
@@ -432,6 +457,7 @@ function renderIncomeForm(m){
  }
 }
 function isoLocal(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const MB_BILLING_START_DAY=22,SG_BILLING_START_DAY=20;
 function billingCycle(anchorDay,now=new Date()){
  let y=now.getFullYear(),m=now.getMonth();
  if(now.getDate()<anchorDay){m--;if(m<0){m=11;y--}}
@@ -474,9 +500,9 @@ function monthlyCardTile(name,anchorDay,month){
 function renderCardPie(name,cycle,limit,spent,target,legend){
  const remaining=Math.max(0,limit-spent),over=Math.max(0,spent-limit);
  let items;
- if(limit<=0){items=spent>0?[{label:"Cycle spending · limit not set",value:spent,color:"#3b82f6"}]:[]}
- else if(over>0){items=[{label:"Credit limit used",value:limit,color:"#f59e0b"},{label:"Over limit",value:over,color:"#c2362d"}]}
- else{items=[{label:"Cycle spending",value:spent,color:"#f59e0b"},{label:"Remaining limit this cycle",value:remaining,color:"#0f8f6f"}]}
+ if(limit<=0){items=spent>0?[{label:"Cycle spending · limit not set",value:spent,color:"#3b82f6",filter:{type:"mode",value:name}}]:[]}
+ else if(over>0){items=[{label:"Credit limit used",value:limit,color:"#f59e0b",filter:{type:"mode",value:name}},{label:"Over limit",value:over,color:"#c2362d",filter:{type:"mode",value:name}}]}
+ else{items=[{label:"Cycle spending",value:spent,color:"#f59e0b",filter:{type:"mode",value:name}},{label:"Remaining limit this cycle",value:remaining,color:"#0f8f6f",filter:{type:"mode",value:name}}]}
  const total=items.reduce((a,x)=>a+x.value,0);
  drawMiniPie(target,legend,items,total,limit>0?"Limit used":"Cycle spending",(limit>0?((spent/limit)*100).toFixed(2)+"%":"0.00%"),limit||total,"of credit limit",(limit>0?((spent/limit)*100).toFixed(2)+"%":fmt(spent)),limit>0);
 }
@@ -484,7 +510,7 @@ function renderCreditCards(){
  // Limits are intentionally never populated into the entry fields.
  // They remain at zero in the UI; saved values stay in Google Sheets.
  const mb=creditCard("Credit Card MB"),sg=creditCard("Credit Card SG");
- const mbCycle=billingCycle(22),sgCycle=billingCycle(21);
+ const mbCycle=billingCycle(MB_BILLING_START_DAY),sgCycle=billingCycle(SG_BILLING_START_DAY);
  const mbSpent=cardCycleSpend("Credit Card MB",mbCycle),sgSpent=cardCycleSpend("Credit Card SG",sgCycle);
  const cardHtml=(name,cycle,limit,spent)=>`<div class="chip"><small>${esc(name)}</small><b>${fmt(spent)}</b><small>Current-cycle outstanding</small></div>`;
  $("creditSummary").innerHTML=cardHtml("Credit Card MB",mbCycle,mb.limit,mbSpent)+cardHtml("Credit Card SG",sgCycle,sg.limit,sgSpent);
@@ -555,10 +581,33 @@ function renderFlow(M,m){
  });
  $("flow").innerHTML=`<svg class="ch trendChart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Four-month cumulative daily spending trend. Hover a point to see the full amount spent on that day and the cumulative amount.">${grid}${lines}${points}</svg>`;
 }
+function entryMatchesFilter(e){
+ if(!entryFilter)return true;
+ if(entryFilter.type==="all")return true;
+ if(entryFilter.type==="category")return e.cat===entryFilter.value;
+ if(entryFilter.type==="mode")return e.mode===entryFilter.value;
+ return false;
+}
+function setEntryFilter(filter,label){
+ entryFilter=filter;
+ showAll=false;
+ $("entryFilterLabel").textContent=label||"Filtered entries";
+ $("clearEntryFilter").hidden=false;
+ renderList(inM($("month").value||today.slice(0,7)));
+ $("entriesCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function clearEntryFilter(){
+ entryFilter=null;showAll=false;
+ $("entryFilterLabel").textContent="All entries";
+ $("clearEntryFilter").hidden=true;
+ renderList(inM($("month").value||today.slice(0,7)));
+}
 function renderList(cur){
- let l=[...cur].sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(view==="un")l=l.filter(e=>e.unn);
+ let l=[...cur].filter(entryMatchesFilter).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(view==="un")l=l.filter(e=>e.unn);
  const shown=showAll?l:l.slice(0,8);
- $("list").innerHTML=shown.length?shown.map(e=>`<div class="it"><i class="dot" style="background:${colOf(e.cat)}"></i><div class="im"><b>${esc(e.cat)}</b><small>${esc(e.date)} · ${esc(e.mode)}${e.note?" · "+esc(e.note):""}</small></div><div class="ia">${fmt(e.amt)}${e.unn?'<span class="tag">unnecessary</span>':""}</div><button class="g" data-d="${esc(e.id)}" aria-label="Delete">✕</button></div>`).join(""):'<p class="mut">'+(view==="un"?"Nothing flagged as unnecessary.":"No entries for this month.")+"</p>";
+ const empty=entryFilter?"No entries match this selection.":(view==="un"?"Nothing flagged as unnecessary.":"No entries for this month.");
+ $("list").innerHTML=shown.length?shown.map(e=>`<div class="it"><i class="dot" style="background:${colOf(e.cat)}"></i><div class="im"><b>${esc(e.cat)}</b><small>${esc(e.date)} · ${esc(e.mode)}${e.note?" · "+esc(e.note):""}</small></div><div class="ia">${fmt(e.amt)}${e.unn?'<span class="tag">unnecessary</span>':""}</div><button class="g" data-d="${esc(e.id)}" aria-label="Delete">✕</button></div>`).join(""):'<p class="mut">'+empty+"</p>";
  $("more").textContent=l.length>8?(showAll?"Show fewer":`Show all ${l.length}`):"";$("more").style.display=l.length>8?"inline-block":"none";
 }
 let dayView="";
@@ -590,13 +639,14 @@ function render(){
   ${M.isNow?`<div style="margin-top:6px"><small>Same days last month: ${fmt(M.prev)}</small> ${badge(M.cur,M.prev)}</div>`:""}`;
  $("heroRows").innerHTML=`<div class="row"><div class="mini"><small>Unnecessary</small><b>${fmt(unT)}</b><small>${tot?Math.round(unT/tot*100):0}% of spend ${punT||unT?badge(unT,punT):""}</small></div><div class="mini"><small>Saved</small><b>${fmt(sv)}</b><small>last month ${fmt(sum(prv.filter(e=>e.cat===SAV)))}</small></div></div>
   <div class="row"><div class="mini"><small>Income spent</small><b>${income?fmtPct(allOut/income*100):"0%"}</b></div><div class="mini"><small>Income remaining</small><b>${income?fmtPct(balance/income*100):"0%"}</b></div></div>
-  <div class="row">${monthlyCardTile("Credit Card MB",22,m)}${monthlyCardTile("Credit Card SG",21,m)}</div>`;
+  <div class="row">${monthlyCardTile("Credit Card MB",MB_BILLING_START_DAY,m)}${monthlyCardTile("Credit Card SG",SG_BILLING_START_DAY,m)}</div>`;
  renderDay(m,cur);renderIncomeForm(m);renderCreditCards();renderCardBillHistory();renderDonut(cs,ps,tot);renderIncomeCharts(m,cur);renderFlow(M,m);renderList(cur);
  $("modes").innerHTML=MODES.map(x=>{const a=sum(cs.filter(e=>e.mode===x)),b=sum(ps.filter(e=>e.mode===x));return`<div class="chip"><small>${esc(x)}</small><b>${fmt(a)}</b><br>${badge(a,b)}</div>`}).join("");
 }
 $("prev").onclick=()=>{$("month").value=shiftM($("month").value,-1);showAll=false;render()};
 $("next").onclick=()=>{$("month").value=shiftM($("month").value,1);showAll=false;render()};
 $("tAll").onclick=()=>{view="all";showAll=false;$("tAll").className="on";$("tUn").className="";render()};
+$("clearEntryFilter").onclick=clearEntryFilter;
 $("tUn").onclick=()=>{view="un";showAll=false;$("tUn").className="on";$("tAll").className="";render()};
 $("more").onclick=()=>{showAll=!showAll;render()};
 document.querySelector(".menu").addEventListener("click",e=>{if(e.target.tagName==="BUTTON")e.currentTarget.open=false});
