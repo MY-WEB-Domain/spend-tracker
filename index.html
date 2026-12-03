@@ -65,6 +65,7 @@ label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px
 label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--tx)}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .chip{background:var(--bg);border-radius:12px;padding:10px 12px}.chip small{display:block;color:var(--mut)}.chip b{font-size:16px}
+.paidModeChip{cursor:pointer;transition:transform .15s ease,outline-color .15s ease}.paidModeChip:hover{outline:1px solid var(--ac);transform:translateY(-1px)}.paidModeChip:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .tabs{display:flex;gap:6px;margin-bottom:6px}.tabs button{border-radius:99px;padding:5px 14px;font-size:13px}.tabs button.on{background:var(--acs);color:var(--ac);border-color:transparent;font-weight:600}
 .entryHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.entryFilter{font-size:12px;color:var(--ac);font-weight:600}.it{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}.it:last-child{border:0}
 .im{flex:1;min-width:0}.im small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -476,7 +477,11 @@ function cardCycleSpend(name,cycle){return sum(E.filter(e=>e.mode===name&&String
 // A fully paid bill must still show the amount paid, not a zero outstanding value.
 function monthlyCardSummary(name,anchorDay,month){
  const cycle=billingCycleForMonth(anchorDay,month);
- const bill=CARDBILLS.find(b=>b.cardName===name&&b.billingMonth===month&&b.cycleStart===cycle.start);
+ // Prefer an exact cycle match. If the saved bill was finalized under the
+ // previous cycle dates, still use that month's saved bill/payment record so
+ // the dashboard agrees with Monthly Credit Card Bills & Payments.
+ const bill=CARDBILLS.find(b=>b.cardName===name&&b.billingMonth===month&&b.cycleStart===cycle.start)
+  ||CARDBILLS.find(b=>b.cardName===name&&b.billingMonth===month);
  if(bill){
   const billAmount=Number(bill.billAmount)||0;
   const paidAmount=Number(bill.amountPaid)||0;
@@ -641,8 +646,21 @@ function render(){
   <div class="row"><div class="mini"><small>Income spent</small><b>${income?fmtPct(allOut/income*100):"0%"}</b></div><div class="mini"><small>Income remaining</small><b>${income?fmtPct(balance/income*100):"0%"}</b></div></div>
   <div class="row">${monthlyCardTile("Credit Card MB",MB_BILLING_START_DAY,m)}${monthlyCardTile("Credit Card SG",SG_BILLING_START_DAY,m)}</div>`;
  renderDay(m,cur);renderIncomeForm(m);renderCreditCards();renderCardBillHistory();renderDonut(cs,ps,tot);renderIncomeCharts(m,cur);renderFlow(M,m);renderList(cur);
- $("modes").innerHTML=MODES.map(x=>{const a=sum(cs.filter(e=>e.mode===x)),b=sum(ps.filter(e=>e.mode===x));return`<div class="chip"><small>${esc(x)}</small><b>${fmt(a)}</b><br>${badge(a,b)}</div>`}).join("");
+ $("modes").innerHTML=MODES.map(x=>{const a=sum(cs.filter(e=>e.mode===x)),b=sum(ps.filter(e=>e.mode===x));return`<div class="chip paidModeChip" data-mode="${esc(x)}" role="button" tabindex="0" aria-label="Show ${esc(x)} entries"><small>${esc(x)}</small><b>${fmt(a)}</b><br>${badge(a,b)}</div>`}).join("");
 }
+// Paid from summary chips filter the Entries list by payment method.
+function choosePaidMode(ev){
+ const chip=ev.target.closest(".paidModeChip");
+ if(!chip)return;
+ const mode=chip.dataset.mode;
+ if(mode)setEntryFilter({type:"mode",value:mode},mode+" entries");
+}
+$("modes").addEventListener("click",choosePaidMode);
+$("modes").addEventListener("keydown",ev=>{
+ if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches(".paidModeChip")){
+  ev.preventDefault();choosePaidMode(ev);
+ }
+});
 $("prev").onclick=()=>{$("month").value=shiftM($("month").value,-1);showAll=false;render()};
 $("next").onclick=()=>{$("month").value=shiftM($("month").value,1);showAll=false;render()};
 $("tAll").onclick=()=>{view="all";showAll=false;$("tAll").className="on";$("tUn").className="";render()};
