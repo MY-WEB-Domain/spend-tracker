@@ -86,7 +86,7 @@ html.haspin #lockscreen{display:flex}
 @media(min-width:960px){
 main{max-width:1500px;width:100%;padding:24px 36px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
 main>*{margin:0;min-width:0}
-.top,.mnav,.hero,#paidFrom,#entriesCard,#incomeUsage,#creditCardPanel,#incomeCard{grid-column:1/-1}
+.top,.mnav,.hero,#paidFrom,#entriesCard,#incomeUsage,#creditCardPanel,#CreditBill,#incomeCard{grid-column:1/-1}
 #addExpense{grid-column:1/5;grid-row:4}
 #trendCard{grid-column:1/5;grid-row:5;align-self:stretch}
 #categoryCard{grid-column:5/13;grid-row:4/span 2;align-self:stretch}
@@ -94,7 +94,8 @@ main>*{margin:0;min-width:0}
 #entriesCard{grid-row:7}
 #incomeUsage{grid-row:8;width:100%}
 #creditCardPanel{grid-row:9}
-#incomeCard{grid-row:10}
+#CreditBill{grid-row:10}
+#incomeCard{grid-row:11}
 #incomeUsage .piepair{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}
 #incomeUsage .piepair section{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;column-gap:20px}
 #incomeUsage .piepair .subhead{grid-column:1/-1}
@@ -172,7 +173,7 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
 /* Daily spend panel beside the monthly total */
 .heroTop{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
 #heroMain{min-width:0}
-#dayPanel{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;min-width:210px;flex:0 1 250px}
+#dayPandayPanel{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;min-width:210px;flex:0 1 250px}
 #dayPanel small{opacity:.85}
 .dayNav{display:flex;align-items:center;gap:6px;margin:5px 0}
 .dayNav button{width:30px;height:30px;border-radius:50%;padding:0;background:rgba(255,255,255,.22);color:#fff;border:0;font-size:16px}
@@ -269,6 +270,9 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
       <section><h2 class="subhead">Credit Card MB · Cycle usage</h2><div id="mbCardPie"></div><div class="pielegend" id="mbCardLegend"></div></section>
       <section><h2 class="subhead">Credit Card SG · Cycle usage</h2><div id="sgCardPie"></div><div class="pielegend" id="sgCardLegend"></div></section>
     </div>
+</div>
+	
+<div class="card" id="CreditBill">
     <h2 style="margin-top:20px">Monthly Credit Card Bills &amp; Payments</h2>
     <p class="mut status">Bill amounts are calculated from recorded card expenses after the cycle closes. Enter payments here when you pay the card bill.</p>
     <div id="billHistory" class="billTableWrap"><p class="mut">Loading bill history…</p></div>
@@ -299,7 +303,8 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
       <label><input type="checkbox" data-section="paidFrom"> Paid from</label>
       <label><input type="checkbox" data-section="entriesCard"> Entries</label>
       <label><input type="checkbox" data-section="incomeUsage"> Income usage &amp; balance</label>
-      <label><input type="checkbox" data-section="creditCardPanel"> Credit cards &amp; bills</label>
+      <label><input type="checkbox" data-section="creditCardPanel"> Credit cards usage</label>
+	  <label><input type="checkbox" data-section="CreditBill"> Credit cards Bills</label>
       <label><input type="checkbox" data-section="incomeCard"> Monthly income</label>
     </div>
     <div class="viewactions"><button class="g" id="resetView" type="button">Show all</button><button class="g" id="cancelView" type="button">Cancel</button><button class="p" id="saveView" type="button">Save view</button></div>
@@ -661,6 +666,16 @@ $("modes").addEventListener("keydown",ev=>{
   ev.preventDefault();choosePaidMode(ev);
  }
 });
+// Overview tiles provide quick navigation to the related entries or section.
+$("heroRows").addEventListener("click",ev=>{
+ const tile=ev.target.closest("[data-tile-action]");if(!tile)return;
+ const action=tile.dataset.tileAction;
+ if(action==="unnecessary")setEntryFilter({type:"category",value:"__unnecessary__"},"Unnecessary entries");
+ else if(action==="saved")setEntryFilter({type:"category",value:SAV},"Monthly Savings entries");
+ else if(action==="mbCard")setEntryFilter({type:"mode",value:"Credit Card MB"},"Credit Card MB entries");
+ else if(action==="sgCard")setEntryFilter({type:"mode",value:"Credit Card SG"},"Credit Card SG entries");
+ else if(action==="incomeSpent"||action==="incomeRemaining")$("incomeUsage").scrollIntoView({behavior:"smooth",block:"start"});
+});
 $("prev").onclick=()=>{$("month").value=shiftM($("month").value,-1);showAll=false;render()};
 $("next").onclick=()=>{$("month").value=shiftM($("month").value,1);showAll=false;render()};
 $("tAll").onclick=()=>{view="all";showAll=false;$("tAll").className="on";$("tUn").className="";render()};
@@ -855,7 +870,7 @@ document.addEventListener("click",ev=>{
 
 // Dashboard section visibility is stored locally and does not affect Sheet data.
 const VIEW_KEY="spend_tracker_visible_sections_v1";
-const VIEW_SECTIONS=["hero","addExpense","trendCard","categoryCard","paidFrom","entriesCard","incomeUsage","creditCardPanel","incomeCard"];
+const VIEW_SECTIONS=["hero","addExpense","trendCard","categoryCard","paidFrom","entriesCard","incomeUsage","creditCardPanel","CreditBill","incomeCard"];
 function readView(){
  try{const saved=JSON.parse(localStorage.getItem(VIEW_KEY)||"null");if(saved&&typeof saved==="object")return Object.fromEntries(VIEW_SECTIONS.map(id=>[id,saved[id]!==false]));}catch(_){}
  return Object.fromEntries(VIEW_SECTIONS.map(id=>[id,true]));
