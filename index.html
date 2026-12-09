@@ -80,22 +80,28 @@ html.haspin #lockscreen{display:flex}
 #setup{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;align-items:center;justify-content:center;padding:18px}
 .setupbox{width:min(440px,100%);background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px}
 .setupbox label{margin:10px 0}.setupbox input{width:100%}.row2{display:flex;gap:8px}
-.piepair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.piepair section{min-width:0}.subhead{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 8px}.miniPie{width:100%;max-width:190px;height:auto;display:block;margin:0 auto}.pielegend{font-size:12px}.pir{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--bd)}.pir:last-child{border:0}.pir .dot{width:9px;height:9px}.pir b{margin-left:auto;white-space:nowrap}#frame{display:none}
-@media(max-width:959px){.piepair{grid-template-columns:1fr}.piepair section+section{border-top:1px solid var(--bd);padding-top:14px}}
+.piepair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.piepair section{min-width:0}
+.allChartsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
+.allChartsGrid section{min-width:0;padding:8px 0}
+.incomeCreditLimits{margin-top:18px;padding-top:16px;border-top:1px solid var(--bd)}
+.incomeCreditLimits .subhead{font-size:15px;color:var(--tx);margin:0 0 12px}
+.subhead{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 8px}.miniPie{width:100%;max-width:190px;height:auto;display:block;margin:0 auto}.pielegend{font-size:12px}.pir{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--bd)}.pir:last-child{border:0}.pir .dot{width:9px;height:9px}.pir b{margin-left:auto;white-space:nowrap}#frame{display:none}
+@media(max-width:959px){.piepair{grid-template-columns:1fr}.piepair section+section{border-top:1px solid var(--bd);padding-top:14px}.allChartsGrid{grid-template-columns:1fr}.allChartsGrid section+section{border-top:1px solid var(--bd);padding-top:16px}}
 @media(min-width:700px){main{max-width:760px}}
 @media(min-width:960px){
 main{max-width:1500px;width:100%;padding:24px 36px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
 main>*{margin:0;min-width:0}
-.top,.mnav,.hero,#paidFrom,#entriesCard,#incomeUsage,#creditCardPanel,#CreditBill,#incomeCard{grid-column:1/-1}
+.top,.mnav,.hero,#paidFrom,#entriesCard,#balanceDetails,#chartsCard,#CreditBill,#incomeCard{grid-column:1/-1}
 #addExpense{grid-column:1/5;grid-row:4}
 #trendCard{grid-column:1/5;grid-row:5;align-self:stretch}
 #categoryCard{grid-column:5/13;grid-row:4/span 2;align-self:stretch}
 #paidFrom{grid-row:6}
 #entriesCard{grid-row:7}
-#incomeUsage{grid-row:8;width:100%}
-#creditCardPanel{grid-row:9}
-#CreditBill{grid-row:10}
-#incomeCard{grid-row:11}
+#balanceDetails{grid-row:8}
+#incomeUsage{grid-row:9;width:100%}
+#creditCardPanel{grid-row:10}
+#CreditBill{grid-row:11}
+#incomeCard{grid-row:12}
 #incomeUsage .piepair{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}
 #incomeUsage .piepair section{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;column-gap:20px}
 #incomeUsage .piepair .subhead{grid-column:1/-1}
@@ -119,7 +125,32 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
 .lr{transition:opacity .15s,background .15s;border-radius:8px;padding-left:6px;padding-right:6px;cursor:pointer}.catBarRow{cursor:pointer}.lr.on{background:var(--acs)}.lr.off{opacity:.45}
 #tip{position:fixed;display:none;z-index:60;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none;font-size:13px;line-height:1.5}
 
-.billTableWrap{overflow-x:auto;margin-top:12px}table.billTable{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}table.billTable th,table.billTable td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}table.billTable th{color:var(--mut);font-weight:600;white-space:nowrap}table.billTable input{width:120px;max-width:100%;padding:7px 8px}table.billTable input[type=date]{width:145px}table.billTable button{padding:7px 10px;font-size:12px}.billStatus{font-weight:700}.billStatus.paid{color:var(--good)}.billStatus.partial{color:#b7791f}.billStatus.unpaid{color:var(--bad)}
+.billTableWrap{overflow-x:auto;margin-top:12px}table.billTable{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}table.billTable th,table.billTable td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}table.billTable th{color:var(--mut);font-weight:600;white-space:nowrap}table.billTable input{width:120px;max-width:100%;padding:7px 8px}table.billTable input[type=date]{width:145px}
+ .balanceSummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 14px}
+ .balanceTile{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:11px 13px;min-width:0}
+ .balanceTile small{display:block;color:var(--mut);font-size:12px}.balanceTile b{display:block;font-size:20px;margin-top:2px}
+ .balanceTile.receive b{color:var(--good)}.balanceTile.give b{color:var(--bad)}
+ .balanceTableWrap{overflow-x:auto;margin-top:12px}
+ table.balanceTable{width:100%;border-collapse:collapse;font-size:13px;min-width:850px}
+ table.balanceTable th,table.balanceTable td{padding:9px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+ table.balanceTable th{color:var(--mut);font-weight:600;white-space:nowrap}
+ table.balanceTable input{width:100px;padding:7px 8px}
+ table.balanceTable input[type=date]{width:140px}
+ .balancePayControls{display:flex;align-items:center;gap:6px;min-width:0}
+ /* Keep the Update payment column compact and aligned with its heading. */
+ table.balanceTable th:nth-child(9),table.balanceTable td:nth-child(9){width:180px;min-width:180px;max-width:180px}
+ .balancePayBox{display:grid;gap:5px;width:160px;max-width:160px}
+ .balancePayBox .balanceSettle{width:100%;max-width:100%;padding:8px 10px}
+ .balancePayControls .balance-pay-amount{flex:1 1 90px;min-width:76px;width:100px}
+ .balancePayControls .balance-pay-date{flex:0 0 42px;width:42px;height:36px;padding:6px 7px;cursor:pointer;color-scheme:dark}
+ .balancePayControls .balance-pay-date::-webkit-datetime-edit{display:none}
+ .balancePayControls .balance-pay-date::-webkit-calendar-picker-indicator{margin:0;cursor:pointer;opacity:.9}
+ .balanceType{font-weight:700}.balanceType.receive{color:var(--good)}.balanceType.give{color:var(--bad)}
+ .balanceActions{display:flex;gap:5px;flex-wrap:wrap}.balanceActions button{padding:6px 8px;font-size:12px}
+ .balanceFilters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+ .balanceFilters button{border-radius:99px;padding:5px 12px;font-size:12px}
+ .balanceFilters button.on{background:var(--acs);color:var(--ac);border-color:transparent;font-weight:650}
+ @media(max-width:560px){.balanceSummary{gap:7px}.balanceTile{padding:9px}.balanceTile b{font-size:18px}}table.billTable button{padding:7px 10px;font-size:12px}.billStatus{font-weight:700}.billStatus.paid{color:var(--good)}.billStatus.partial{color:#b7791f}.billStatus.unpaid{color:var(--bad)}
 
 /* Mobile/tablet chart alignment: center the pie above the bar chart.
    Desktop (960px and wider) keeps its existing two-column layout. */
@@ -162,25 +193,61 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
 }
 
 
-/* Daily trend hover/focus emphasis */
+/* Daily trend month selection and clicked-day highlight */
+#trendCard .lg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.trendMonthBtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--mut);padding:5px 8px;font:inherit;font-size:12px;cursor:pointer}
+.trendMonthBtn[aria-pressed="true"]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 13%,transparent);color:var(--tx)}
+.trendMonthBtn .sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:0 0 11px}
+.trendDayDetail{margin-top:8px;padding:9px 11px;border:1px solid var(--bd);border-radius:9px;color:var(--mut);font-size:13px;min-height:18px}
+.trendDayDetail b{color:var(--tx)}
 .trendChart{overflow:visible}
 .trendPoint{cursor:crosshair;transition:r .12s,stroke-width .12s,filter .12s;pointer-events:all}
 .trendPoint:hover,.trendPoint:focus{r:7;stroke-width:2.8;filter:drop-shadow(0 0 4px currentColor);outline:none}
+.trendPoint.is-selected{r:8;stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 5px currentColor)}
 .trendPoint:focus{stroke:var(--tx)}
 .trendPoint:hover{paint-order:stroke fill}
 @media(max-width:520px){.trendChart{min-height:190px}.lg{flex-wrap:wrap;row-gap:6px}}
 
-/* Daily spend panel beside the monthly total */
+/* Daily spend panel: compact rounded tab with an icon-only date picker */
 .heroTop{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
 #heroMain{min-width:0}
-#dayPandayPanel{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;min-width:210px;flex:0 1 250px}
-#dayPanel small{opacity:.85}
-.dayNav{display:flex;align-items:center;gap:6px;margin:5px 0}
-.dayNav button{width:30px;height:30px;border-radius:50%;padding:0;background:rgba(255,255,255,.22);color:#fff;border:0;font-size:16px}
+#dayPanel{
+  background:rgba(255,255,255,.17);
+  border:1px solid rgba(255,255,255,.20);
+  border-radius:26px;
+  padding:11px 16px;
+  min-width:190px;
+  width:max-content;
+  max-width:100%;
+  flex:0 0 auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+}
+#dayPanel small{opacity:.88}
+.dayNav{display:flex;align-items:center;gap:7px;margin:6px 0}
+.dayNav button{
+  width:34px;height:34px;flex:0 0 34px;border-radius:50%;padding:0;
+  background:rgba(255,255,255,.22);color:#fff;border:0;font-size:16px
+}
 .dayNav button:disabled{opacity:.35;cursor:default}
-.dayNav input{flex:1;min-width:0;background:rgba(255,255,255,.22);color:#fff;border:0;padding:5px 8px;color-scheme:dark}
+.dayDateIcon{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:36px;flex:0 0 38px;border-radius:50%;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.16);
+  color:#fff;cursor:pointer;overflow:hidden;
+}
+.dayDateIcon svg{width:19px;height:19px;display:block;pointer-events:none}
+.dayDateIcon input[type="date"]{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;
+  opacity:0;cursor:pointer;border:0;background:transparent;
+  color-scheme:dark;
+}
+.dayDateIcon input[type="date"]::-webkit-calendar-picker-indicator{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer;
+}
 .dayBig{font-size:30px;font-weight:700;line-height:1.15}
-@media(max-width:600px){#dayPanel{flex:1 1 100%}}
+@media(max-width:600px){
+  #dayPanel{flex:0 1 auto;min-width:0;border-radius:24px;padding:10px 13px}
+}
 
 </style>
 
@@ -214,7 +281,7 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
       <div id="heroMain"></div>
       <div id="dayPanel">
         <small>Daily spend</small>
-        <div class="dayNav"><button type="button" id="dprev" aria-label="Previous day">‹</button><input type="date" id="dayPick" aria-label="Choose a date"><button type="button" id="dnext" aria-label="Next day">›</button></div>
+        <div class="dayNav"><button type="button" id="dprev" aria-label="Previous day">‹</button><span class="dayDateIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 3.5v3M16.5 3.5v3M3.8 9h16.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="date" id="dayPick" aria-label="Choose a date" title="Choose daily spend date"></span><button type="button" id="dnext" aria-label="Next day">›</button></div>
         <div class="dayBig" id="dayTotal">₹0</div>
         <div id="dayCmp"></div>
       </div>
@@ -237,8 +304,9 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
 
   <div class="card" id="trendCard"><details class="fl" open><summary>📈 Daily trend vs last month</summary>
     <div id="flowsum" style="margin-top:8px"></div>
-    <div class="lg"><span><i class="sw" style="background:var(--ac)"></i><span id="lgc"></span></span><span><i class="sw" style="background:var(--mut)"></i><span id="lgp"></span></span></div>
-    <div id="flow"></div></details></div>
+    <div class="lg" id="trendLegend" aria-label="Select a month to view"></div>
+    <div id="flow"></div>
+    <div id="trendDayDetail" class="trendDayDetail" aria-live="polite">Select a month above, then click any day point to view that day’s spending.</div></details></div>
   <div class="card" id="categoryCard"><h2>Where your money went</h2><div class="donutwrap"><div class="donutColumn"><div id="donut"></div><div class="categoryBars"><h3>Category spending comparison</h3><div id="categoryBarChart"></div></div></div><div class="lgd" id="legend"></div></div></div>
 
   <div class="card" id="paidFrom"><h2>Paid from</h2><div class="chips" id="modes"></div></div>
@@ -249,24 +317,37 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
     <div id="list"></div><div style="text-align:center;margin-top:6px"><button class="g" id="more"></button></div>
   </div>
 
-<div class="card" id="incomeUsage">
-    <h2>Income usage &amp; balance</h2>
-    <div class="piepair">
-      <section><h2 class="subhead">Spend by payment mode</h2><div id="modePie"></div><div class="pielegend" id="modeLegend"></div></section>
-      <section><h2 class="subhead">Spent vs remaining income</h2><div id="balancePie"></div><div class="pielegend" id="balanceLegend"></div></section>
+  <div class="card" id="balanceDetails">
+    <h2>Balance Amount Details</h2>
+    <div class="balanceSummary">
+      <div class="balanceTile receive"><small>Amount to receive</small><b id="balanceToReceive">₹0</b></div>
+      <div class="balanceTile give"><small>Amount to give</small><b id="balanceToGive">₹0</b></div>
     </div>
+    <form class="entry" id="balanceForm">
+      <label>Transaction type<select id="balanceType"><option value="Receive">To Receive</option><option value="Give">To Give</option></select></label>
+      <label>Person name<input id="balanceName" maxlength="100" placeholder="Enter person's name" required></label>
+      <label>Date<input id="balanceDate" type="date" required></label>
+      <label>Amount (₹)<input id="balanceAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
+      <label class="w">Note<input id="balanceNote" maxlength="250" placeholder="Optional description"></label>
+      <button class="p w" id="balanceSubmit" type="submit">Add balance</button>
+      <button class="g w" id="balanceCancelEdit" type="button" hidden>Cancel edit</button>
+    </form>
+    <div class="balanceFilters" id="balanceFilters">
+      <button type="button" class="on" data-balance-filter="All">All</button>
+      <button type="button" data-balance-filter="Receive">To Receive</button>
+      <button type="button" data-balance-filter="Give">To Give</button>
+      <button type="button" data-balance-filter="Pending">Pending</button>
+      <button type="button" data-balance-filter="Settled">Settled</button>
+    </div>
+    <div id="balanceList" class="balanceTableWrap"><p class="mut">Loading balance records…</p></div>
+    <p class="mut status" id="balanceStatus" aria-live="polite">Records are stored separately in Google Sheets and do not affect expense or income totals.</p>
   </div>
 
-  <div class="card" id="creditCardPanel">
-    <h2>Credit Card Limits &amp; Billing-Cycle Spend</h2>
-    <form class="entry" id="creditForm">
-      <label>Credit Card MB · Total Limit (₹)<input type="number" id="mbLimit" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
-      <label>Credit Card SG · Total Limit (₹)<input type="number" id="sgLimit" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
-      <button class="p w" type="submit">Save credit limits</button>
-    </form>
-    <div class="chips" id="creditSummary" style="margin-top:12px"></div>
-    <p class="mut status" id="creditStatus">Limits are stored in Google Sheets. Monthly bill totals are automatically calculated after each billing cycle closes.</p>
-    <div class="piepair" style="margin-top:14px">
+<div class="card" id="chartsCard">
+    <h2>Income &amp; Credit Card Charts</h2>
+    <div class="allChartsGrid">
+      <section><h2 class="subhead">Spend by payment mode</h2><div id="modePie"></div><div class="pielegend" id="modeLegend"></div></section>
+      <section><h2 class="subhead">Spent vs remaining income</h2><div id="balancePie"></div><div class="pielegend" id="balanceLegend"></div></section>
       <section><h2 class="subhead">Credit Card MB · Cycle usage</h2><div id="mbCardPie"></div><div class="pielegend" id="mbCardLegend"></div></section>
       <section><h2 class="subhead">Credit Card SG · Cycle usage</h2><div id="sgCardPie"></div><div class="pielegend" id="sgCardLegend"></div></section>
     </div>
@@ -287,6 +368,17 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
       <button class="p w" type="submit">Save income for this month</button>
     </form>
     <p class="mut status" id="incomeStatus">Set the income amounts for the selected month.</p>
+
+    <div class="incomeCreditLimits" id="creditCardPanel">
+      <h2 class="subhead">Credit Card Limits &amp; Billing-Cycle Spend</h2>
+      <form class="entry" id="creditForm">
+        <label>Credit Card MB · Total Limit (₹)<input type="number" id="mbLimit" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <label>Credit Card SG · Total Limit (₹)<input type="number" id="sgLimit" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>
+        <button class="p w" type="submit">Save credit limits</button>
+      </form>
+      <div class="chips" id="creditSummary" style="margin-top:12px"></div>
+      <p class="mut status" id="creditStatus">Limits are stored in Google Sheets. Monthly bill totals are automatically calculated after each billing cycle closes.</p>
+    </div>
   </div>
 
   </main>
@@ -302,8 +394,8 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
       <label><input type="checkbox" data-section="categoryCard"> Category breakdown</label>
       <label><input type="checkbox" data-section="paidFrom"> Paid from</label>
       <label><input type="checkbox" data-section="entriesCard"> Entries</label>
-      <label><input type="checkbox" data-section="incomeUsage"> Income usage &amp; balance</label>
-      <label><input type="checkbox" data-section="creditCardPanel"> Credit cards usage</label>
+      <label><input type="checkbox" data-section="balanceDetails"> Balance amount details</label>
+      <label><input type="checkbox" data-section="chartsCard"> Income &amp; credit card charts</label>
 	  <label><input type="checkbox" data-section="CreditBill"> Credit cards Bills</label>
       <label><input type="checkbox" data-section="incomeCard"> Monthly income</label>
     </div>
@@ -336,14 +428,14 @@ const EXTRA=["#14b8a6","#e11d48","#7c3aed","#0ea5e9","#a3e635","#fb7185"];
 const colOf=c=>{const i=CATS.indexOf(c);return i>=0?COL[i]:EXTRA[Math.abs([...String(c)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7))%EXTRA.length]};
 const MODES=["Bank / UPI","Cash","Credit Card MB","Credit Card SG"];
 const SAV="Monthly Savings", DATA_KEY="spend_v2_cache", URL_KEY="spend_v2_url", API_KEY="spend_v2_api", PIN_KEY="spend_pin_v1";
-let E=[], SAL=[], OI=[], CARDS=[], CARDBILLS=[], busy=false, paymentEditing=false, lockMode="enter", tempPin="", view="all", showAll=false, incomeFormMonth="", entryFilter=null;
+let E=[], SAL=[], OI=[], CARDS=[], CARDBILLS=[], BALANCES=[], balanceFilter="All", balanceEditId="", busy=false, paymentEditing=false, lockMode="enter", tempPin="", view="all", showAll=false, incomeFormMonth="", entryFilter=null, trendFocusMonth=null, trendSelectedPoint=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const kfmt=v=>v>=1000?"₹"+(v/1000).toFixed(v>=10000?0:1)+"k":"₹"+Math.round(v);
 const todayLocal=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const today=todayLocal();
-$("date").value=today;$("month").value=today.slice(0,7);$("mbLimit").value="0";$("sgLimit").value="0";
+$("date").value=today;$("month").value=today.slice(0,7);$("mbLimit").value="0";$("sgLimit").value="0";$("balanceDate").value=today;
 $("cat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
 $("mode").innerHTML=MODES.map(c=>`<option>${esc(c)}</option>`).join("");
 try{E=JSON.parse(localStorage.getItem(DATA_KEY)||"[]")}catch(_){E=[]}
@@ -530,7 +622,7 @@ function renderCreditCards(){
 async function saveCreditCards(cards){
  while(busy)await new Promise(r=>setTimeout(r,250));busy=true;$("creditStatus").textContent="Saving credit limits to Google Sheets…";setStatus("Saving credit limits…");
  try{postForm("setCreditCards",{cards});let ok=false;
-  for(let i=0;i<8;i++){await new Promise(r=>setTimeout(r,i===0?1300:1000));try{const data=await jsonpRead();const got=data.creditCards||[];if(cards.every(c=>{const x=got.find(v=>v.name===c.name);return x&&Number(x.limit)===c.limit})){E=data.entries||[];SAL=data.salary||[];OI=data.otherIncome||[];CARDS=got;CARDBILLS=data.creditCardBills||[];saveCache();$("mbLimit").value="0";$("sgLimit").value="0";render();$("mbLimit").value="0";$("sgLimit").value="0";ok=true;break}}catch(_){}}
+  for(let i=0;i<8;i++){await new Promise(r=>setTimeout(r,i===0?1300:1000));try{const data=await jsonpRead();const got=data.creditCards||[];if(cards.every(c=>{const x=got.find(v=>v.name===c.name);return x&&Number(x.limit)===c.limit})){E=data.entries||[];SAL=data.salary||[];OI=data.otherIncome||[];CARDS=got;CARDBILLS=data.creditCardBills||[];BALANCES=data.balanceDetails||[];saveCache();$("mbLimit").value="0";$("sgLimit").value="0";render();$("mbLimit").value="0";$("sgLimit").value="0";ok=true;break}}catch(_){}}
   $("creditStatus").textContent=ok?"Credit limits saved and synced. Outstanding amounts are calculated from expense entries.":"Could not confirm save. Check the connection and Apps Script deployment.";setStatus(ok?"☁️ Credit limits synced · "+new Date().toLocaleTimeString():"Credit limit save not confirmed");
  }catch(err){$("creditStatus").textContent="Save failed · "+err.message;setStatus("Credit limit save failed")}finally{busy=false}
 }
@@ -542,6 +634,83 @@ function renderCardBillHistory(){
  const rows=[...CARDBILLS].sort((a,b)=>String(b.cycleEnd).localeCompare(String(a.cycleEnd))||String(a.cardName).localeCompare(String(b.cardName)));
  host.innerHTML=`<table class="billTable"><thead><tr><th>Card</th><th>Billing period</th><th>Calculated bill</th><th>Amount paid (₹)</th><th>Payment date</th><th>Status</th><th></th></tr></thead><tbody>${rows.map((b)=>{const paid=Number(b.amountPaid)||0,amount=Number(b.billAmount)||0;const status=paid>=amount&&amount>0?'Paid':paid>0?'Partial':'Unpaid';const cls=status.toLowerCase();return `<tr data-card="${esc(b.cardName)}" data-start="${esc(b.cycleStart)}"><td>${esc(b.cardName)}</td><td>${esc(b.cycleStart)} – ${esc(b.cycleEnd)}</td><td><b>${fmt(amount)}</b></td><td><input class="bill-paid" aria-label="Amount paid for ${esc(b.cardName)} ${esc(b.billingMonth)}" type="number" min="0" max="${amount}" step="0.01" value="${paid}"></td><td><input class="bill-date" aria-label="Payment date for ${esc(b.cardName)} ${esc(b.billingMonth)}" type="date" value="${esc(b.paymentDate||'')}"></td><td><span class="billStatus ${cls}">${status}</span></td><td><button class="p saveBillPayment" type="button">Save</button></td></tr>`}).join('')}</tbody></table>`;
 }
+function balanceOutstanding(b){return Math.max(0,(Number(b.amount)||0)-(Number(b.settled)||0))}
+function renderBalances(){
+ const receive=BALANCES.filter(b=>b.type==="Receive").reduce((s,b)=>s+balanceOutstanding(b),0);
+ const give=BALANCES.filter(b=>b.type==="Give").reduce((s,b)=>s+balanceOutstanding(b),0);
+ $("balanceToReceive").textContent=fmt(receive);$("balanceToGive").textContent=fmt(give);
+ document.querySelectorAll("[data-balance-filter]").forEach(btn=>btn.classList.toggle("on",btn.dataset.balanceFilter===balanceFilter));
+ let rows=[...BALANCES].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.created||"").localeCompare(String(a.created||"")));
+ if(balanceFilter==="Receive"||balanceFilter==="Give")rows=rows.filter(b=>b.type===balanceFilter);
+ if(balanceFilter==="Pending")rows=rows.filter(b=>balanceOutstanding(b)>0);
+ if(balanceFilter==="Settled")rows=rows.filter(b=>balanceOutstanding(b)<=0);
+ if(!rows.length){$("balanceList").innerHTML='<p class="mut">No balance records for this filter.</p>';return}
+ $("balanceList").innerHTML=`<table class="balanceTable"><thead><tr><th>SL No</th><th>Name</th><th>Type</th><th>Date</th><th>Amount</th><th>Settled</th><th>Outstanding</th><th>Last payment</th><th>Update payment</th><th>Actions</th></tr></thead><tbody>${rows.map((b,i)=>{
+  const amount=Number(b.amount)||0,settled=Number(b.settled)||0,outstanding=balanceOutstanding(b),status=outstanding<=0?"Settled":"Pending";
+  return `<tr data-balance-row="${esc(b.id)}"><td>${i+1}</td><td><b>${esc(b.name)}</b>${b.note?`<small style="display:block;color:var(--mut)">${esc(b.note)}</small>`:""}</td><td><span class="balanceType ${b.type==="Receive"?"receive":"give"}">${b.type==="Receive"?"To Receive":"To Give"}</span><small style="display:block;color:var(--mut)">${status}</small></td><td>${esc(b.date)}</td><td>${fmt(amount)}</td><td>${fmt(settled)}</td><td><b>${fmt(outstanding)}</b></td><td>${esc(b.lastPaymentDate||"—")}</td><td>${outstanding>0?`<div class="balancePayBox"><div class="balancePayControls"><input class="balance-pay-amount" type="number" min="0.01" max="${outstanding}" step="0.01" placeholder="Amount" aria-label="Payment amount for ${esc(b.name)}"><input class="balance-pay-date" type="date" value="${today}" title="Choose payment date" aria-label="Choose payment date for ${esc(b.name)}"></div><button class="p balanceSettle" type="button">Add payment</button></div>`:"—"}</td><td><div class="balanceActions"><button class="g balanceEdit" type="button">Edit</button><button class="g balanceDelete" type="button">Delete</button></div></td></tr>`;
+ }).join("")}</tbody></table>`;
+}
+function resetBalanceForm(){
+ balanceEditId="";$("balanceForm").reset();$("balanceDate").value=today;
+ $("balanceSubmit").textContent="Add balance";$("balanceCancelEdit").hidden=true;
+}
+function editBalance(b){
+ balanceEditId=b.id;$("balanceType").value=b.type;$("balanceName").value=b.name;
+ $("balanceDate").value=b.date;$("balanceAmount").value=Number(b.amount)||0;$("balanceNote").value=b.note||"";
+ $("balanceSubmit").textContent="Update balance";$("balanceCancelEdit").hidden=false;
+ $("balanceForm").scrollIntoView({behavior:"smooth",block:"center"});$("balanceName").focus();
+}
+async function saveBalance(payload,action,successText){
+ while(busy)await new Promise(r=>setTimeout(r,250));
+ busy=true;$("balanceStatus").textContent="Saving balance details to Google Sheets…";setStatus("Saving balance details…");
+ try{
+  postForm(action,payload);let ok=false;
+  for(let i=0;i<9;i++){
+   await new Promise(r=>setTimeout(r,i===0?1200:1000));
+   try{
+    const data=await jsonpRead(),list=data.balanceDetails||[];
+    const verified=action==="deleteBalance"?!list.some(x=>x.id===payload.id):action==="settleBalance"?
+      list.some(x=>x.id===payload.id&&Number(x.settled)===Number(payload.newSettled)&&x.lastPaymentDate===payload.paymentDate):
+      list.some(x=>x.id===payload.id&&x.name===payload.name&&x.type===payload.type&&x.date===payload.date&&Number(x.amount)===Number(payload.amount)&&x.note===(payload.note||""));
+    if(verified){E=data.entries||[];SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=data.creditCardBills||[];BALANCES=data.balanceDetails||[];BALANCES=list;saveCache();render();ok=true;break}
+   }catch(_){}
+  }
+  $("balanceStatus").textContent=ok?successText:"Save not confirmed. Check the connection and refresh before retrying.";
+  setStatus(ok?"☁️ Balance details synced · "+new Date().toLocaleTimeString():"Balance save not confirmed");
+  return ok;
+ }catch(err){$("balanceStatus").textContent="Save failed · "+err.message;setStatus("Balance save failed");return false}
+ finally{busy=false}
+}
+$("balanceForm").onsubmit=async ev=>{
+ ev.preventDefault();
+ const payload={id:balanceEditId||newId(),type:$("balanceType").value,name:$("balanceName").value.trim(),date:$("balanceDate").value,amount:Number($("balanceAmount").value),note:$("balanceNote").value.trim()};
+ if(!payload.name||!payload.date||!Number.isFinite(payload.amount)||payload.amount<=0){alert("Enter a name, date and valid amount greater than zero.");return}
+ const action=balanceEditId?"updateBalance":"addBalance";
+ const ok=await saveBalance(payload,action,balanceEditId?"Balance record updated.":"Balance record added.");
+ if(ok)resetBalanceForm();
+};
+$("balanceCancelEdit").onclick=resetBalanceForm;
+$("balanceFilters").addEventListener("click",ev=>{
+ const btn=ev.target.closest("[data-balance-filter]");if(!btn)return;
+ balanceFilter=btn.dataset.balanceFilter;renderBalances();
+});
+$("balanceList").addEventListener("click",async ev=>{
+ const row=ev.target.closest("[data-balance-row]");if(!row)return;
+ const id=row.dataset.balanceRow,b=BALANCES.find(x=>x.id===id);if(!b)return;
+ if(ev.target.closest(".balanceEdit")){editBalance(b);return}
+ if(ev.target.closest(".balanceDelete")){
+  if(confirm("Delete this balance record? This cannot be undone."))await saveBalance({id},"deleteBalance","Balance record deleted.");
+  return;
+ }
+ if(ev.target.closest(".balanceSettle")){
+  const amount=Number(row.querySelector(".balance-pay-amount").value),paymentDate=row.querySelector(".balance-pay-date").value,outstanding=balanceOutstanding(b);
+  if(!Number.isFinite(amount)||amount<=0){alert("Enter a payment amount greater than zero.");return}
+  if(amount>outstanding+0.000001){alert("Payment cannot exceed the outstanding amount.");return}
+  if(!paymentDate){alert("Select the payment date.");return}
+  await saveBalance({id,newSettled:Math.min(Number(b.amount),Number(b.settled||0)+amount),paymentDate},"settleBalance","Payment recorded and outstanding balance updated.");
+ }
+});
+
 function renderFlow(M,m){
  const months=[m,shiftM(m,-1),shiftM(m,-2),shiftM(m,-3)];
  const colors=["var(--ac)","#8b7cf6","#e3a33b","#2999c7"];
@@ -563,10 +732,12 @@ function renderFlow(M,m){
  const change=previous.cumulative[day]?(comparison/previous.cumulative[day])*100:null;
  const when=current.month===today.slice(0,7)?`By day ${day}`:"Through the selected month";
  $("flowsum").innerHTML=`${when}: <b>${fmt(current.cumulative[day])}</b> vs ${fmt(previous.cumulative[day])} in ${esc(previous.label)} ${change===null?"":badge(current.cumulative[day],previous.cumulative[day])}`;
- document.querySelector("#trendCard .lg").innerHTML=series.map(s=>`<span><i class="sw" style="background:${s.color}"></i>${esc(s.label)}</span>`).join("");
-
+ if(trendFocusMonth && !series.some(s=>s.month===trendFocusMonth))trendFocusMonth=null;
+ if(trendSelectedPoint && !series.some(s=>s.month+"|"+trendSelectedPoint.split("|")[1]===trendSelectedPoint))trendSelectedPoint=null;
+ $("trendLegend").innerHTML=series.map(s=>`<button type="button" class="trendMonthBtn" data-trend-month="${s.month}" aria-pressed="${trendFocusMonth===s.month}"><i class="sw" style="background:${s.color}"></i>${esc(s.label)}</button>`).join("");
+ const visibleSeries=trendFocusMonth?series.filter(s=>s.month===trendFocusMonth):series;
  const W=640,H=250,L=58,R=16,T=16,B=30,maxDay=31;
- const maxValue=Math.max(1,...series.map(s=>s.total));
+ const maxValue=Math.max(1,...visibleSeries.map(s=>s.total));
  const Y=u=>H-B-(u/maxValue)*(H-T-B);
  const X=d=>L+(d-1)/(maxDay-1)*(W-L-R);
  let grid="";
@@ -578,19 +749,42 @@ function renderFlow(M,m){
   grid+=`<text class="ax" x="${X(d)}" y="${H-8}" text-anchor="middle">${d}</text>`;
  });
  let lines="",points="";
- series.slice().reverse().forEach(s=>{
+ visibleSeries.slice().reverse().forEach(s=>{
   const path=s.cumulative.slice(1,s.lastDay+1).map((v,i)=>`${i===0?"M":"L"}${X(i+1).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
   const width=s.index===0?3.2:2.2;
   const opacity=s.index===0?1:.82;
   lines+=`<path d="${path}" fill="none" stroke="${s.color}" stroke-width="${width}" opacity="${opacity}" stroke-linecap="round" stroke-linejoin="round"/>`;
   for(let d=1;d<=s.lastDay;d++){
    const cumulative=s.cumulative[d],daily=s.daily[d];
+   const pointKey=`${s.month}|${d}`;
    const tooltip=`${s.label} · Day ${d}\nSpent on this day: ${fmt(daily)}\nCumulative spent through day ${d}: ${fmt(cumulative)}`;
-   points+=`<circle class="trendPoint" data-day="${d}" tabindex="0" role="img" aria-label="${esc(tooltip)}" cx="${X(d).toFixed(1)}" cy="${Y(cumulative).toFixed(1)}" r="3.1" fill="${s.color}" stroke="var(--card)" stroke-width="1"><title>${esc(tooltip)}</title></circle>`;
+   points+=`<circle class="trendPoint${trendSelectedPoint===pointKey?" is-selected":""}" data-month="${s.month}" data-day="${d}" data-daily="${daily}" tabindex="0" role="button" aria-label="${esc(tooltip)}. Click to select this day." cx="${X(d).toFixed(1)}" cy="${Y(cumulative).toFixed(1)}" r="3.1" fill="${s.color}" stroke="var(--card)" stroke-width="1"><title>${esc(tooltip)}</title></circle>`;
   }
  });
- $("flow").innerHTML=`<svg class="ch trendChart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Four-month cumulative daily spending trend. Hover a point to see the full amount spent on that day and the cumulative amount.">${grid}${lines}${points}</svg>`;
+ $("flow").innerHTML=`<svg class="ch trendChart" viewBox="0 0 ${W} ${H}" role="group" aria-label="Daily cumulative spending trend. Click a point to highlight the selected day.">${grid}${lines}${points}</svg>`;
+ if(trendSelectedPoint){
+  const [selectedMonth,selectedDay]=trendSelectedPoint.split("|"),selected=series.find(x=>x.month===selectedMonth);
+  if(selected && (!trendFocusMonth || trendFocusMonth===selectedMonth)){
+   const d=Number(selectedDay),daily=selected.daily[d]||0,cumulative=selected.cumulative[d]||0;
+   $("trendDayDetail").innerHTML=`<b>${esc(selected.label)} · ${new Date(selectedMonth+"-"+String(d).padStart(2,"0")+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</b> &nbsp; Spent that day: <b>${fmt(daily)}</b> &nbsp; Cumulative: ${fmt(cumulative)}`;
+  } else $("trendDayDetail").textContent="Select a point on the chart to view that day’s spending.";
+ } else $("trendDayDetail").textContent="Select a month above, then click any day point to view that day’s spending.";
 }
+$("trendLegend").addEventListener("click",ev=>{
+ const btn=ev.target.closest("[data-trend-month]");if(!btn)return;
+ const month=btn.dataset.trendMonth;
+ trendFocusMonth=trendFocusMonth===month?null:month;
+ if(trendSelectedPoint && trendFocusMonth && !trendSelectedPoint.startsWith(trendFocusMonth+"|"))trendSelectedPoint=null;
+ render();
+});
+$("flow").addEventListener("click",ev=>{
+ const point=ev.target.closest(".trendPoint");if(!point)return;
+ trendSelectedPoint=point.dataset.month+"|"+point.dataset.day;
+ render();
+});
+$("flow").addEventListener("keydown",ev=>{
+ if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList.contains("trendPoint")){ev.preventDefault();trendSelectedPoint=ev.target.dataset.month+"|"+ev.target.dataset.day;render();}
+});
 function entryMatchesFilter(e){
  if(!entryFilter)return true;
  if(entryFilter.type==="all")return true;
@@ -650,7 +844,7 @@ function render(){
  $("heroRows").innerHTML=`<div class="row"><div class="mini"><small>Unnecessary</small><b>${fmt(unT)}</b><small>${tot?Math.round(unT/tot*100):0}% of spend ${punT||unT?badge(unT,punT):""}</small></div><div class="mini"><small>Saved</small><b>${fmt(sv)}</b><small>last month ${fmt(sum(prv.filter(e=>e.cat===SAV)))}</small></div></div>
   <div class="row"><div class="mini"><small>Income spent</small><b>${income?fmtPct(allOut/income*100):"0%"}</b></div><div class="mini"><small>Income remaining</small><b>${income?fmtPct(balance/income*100):"0%"}</b></div></div>
   <div class="row">${monthlyCardTile("Credit Card MB",MB_BILLING_START_DAY,m)}${monthlyCardTile("Credit Card SG",SG_BILLING_START_DAY,m)}</div>`;
- renderDay(m,cur);renderIncomeForm(m);renderCreditCards();renderCardBillHistory();renderDonut(cs,ps,tot);renderIncomeCharts(m,cur);renderFlow(M,m);renderList(cur);
+ renderDay(m,cur);renderIncomeForm(m);renderCreditCards();renderCardBillHistory();renderBalances();renderDonut(cs,ps,tot);renderIncomeCharts(m,cur);renderFlow(M,m);renderList(cur);
  $("modes").innerHTML=MODES.map(x=>{const a=sum(cs.filter(e=>e.mode===x)),b=sum(ps.filter(e=>e.mode===x));return`<div class="chip paidModeChip" data-mode="${esc(x)}" role="button" tabindex="0" aria-label="Show ${esc(x)} entries"><small>${esc(x)}</small><b>${fmt(a)}</b><br>${badge(a,b)}</div>`}).join("");
 }
 // Paid from summary chips filter the Entries list by payment method.
@@ -703,7 +897,7 @@ async function refreshCloud(silent=false){
  // Do not replace the payment table while the user is editing a bill amount/date.
  if(busy||paymentEditing)return false;
  if(!silent)setStatus("Syncing…");
- try{const data=await jsonpRead();E=data.entries||[];SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=data.creditCardBills||[];saveCache();render();setStatus("☁️ Synced · "+new Date().toLocaleTimeString());return true}
+ try{const data=await jsonpRead();E=data.entries||[];SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=data.creditCardBills||[];BALANCES=data.balanceDetails||[];saveCache();render();setStatus("☁️ Synced · "+new Date().toLocaleTimeString());return true}
  catch(err){setStatus("Sync issue · "+err.message);return false}
 }
 function postForm(action,payload){
@@ -719,7 +913,7 @@ async function writeAndVerify(action,payload,verify){
   let confirmed=false;
   for(let i=0;i<8;i++){
    await new Promise(r=>setTimeout(r,i===0?1300:1100));
-   try{const data=await jsonpRead();const list=data.entries||[];if(verify(list)){E=list;SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=data.creditCardBills||[];saveCache();render();confirmed=true;break}}catch(_){}
+   try{const data=await jsonpRead();const list=data.entries||[];if(verify(list)){E=list;SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=data.creditCardBills||[];BALANCES=data.balanceDetails||[];saveCache();render();confirmed=true;break}}catch(_){}
   }
   setStatus(confirmed?"☁️ Saved and synced · "+new Date().toLocaleTimeString():"Could not confirm save. Check connection, API key and Apps Script deployment; refresh before retrying.");
  }catch(err){setStatus("Save failed · "+err.message)}
@@ -735,7 +929,7 @@ $("creditForm").onsubmit=async ev=>{ev.preventDefault();const cards=[{name:"Cred
 async function saveMonthlyIncome(month,salary,otherIncome){
  while(busy)await new Promise(r=>setTimeout(r,250));busy=true;$("incomeStatus").textContent="Saving monthly income to Google Sheets…";setStatus("Saving income…");
  try{postForm("setIncome",{month,salary,otherIncome});let ok=false;
-  for(let i=0;i<8;i++){await new Promise(r=>setTimeout(r,i===0?1300:1000));try{const data=await jsonpRead();const s=(data.salary||[]).find(x=>x.month===month),o=(data.otherIncome||[]).find(x=>x.month===month);if(Number(s?.amount||0)===salary&&Number(o?.amount||0)===otherIncome){E=data.entries||[];SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=data.creditCardBills||[];saveCache();render();ok=true;break}}catch(_){}}
+  for(let i=0;i<8;i++){await new Promise(r=>setTimeout(r,i===0?1300:1000));try{const data=await jsonpRead();const s=(data.salary||[]).find(x=>x.month===month),o=(data.otherIncome||[]).find(x=>x.month===month);if(Number(s?.amount||0)===salary&&Number(o?.amount||0)===otherIncome){E=data.entries||[];SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=data.creditCardBills||[];BALANCES=data.balanceDetails||[];saveCache();render();ok=true;break}}catch(_){}}
   if(ok){$("salaryAmt").value="0";$("otherIncomeAmt").value="0";} $("incomeStatus").textContent=ok?"Income saved and synced for "+mlabel(month):"Could not confirm the income save. Check the connection and Apps Script deployment.";setStatus(ok?"☁️ Income synced · "+new Date().toLocaleTimeString():"Income save not confirmed");
  }catch(err){$("incomeStatus").textContent="Save failed · "+err.message;setStatus("Income save failed")}
  finally{busy=false}
@@ -782,7 +976,7 @@ async function saveCardBillPayment(payload){
     const bills=data.creditCardBills||[];
     const saved=bills.find(x=>x.cardName===payload.cardName&&x.cycleStart===payload.cycleStart);
     if(saved&&Number(saved.amountPaid||0)===payload.amountPaid&&(saved.paymentDate||"")===payload.paymentDate){
-     E=data.entries||[];SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=bills;
+     E=data.entries||[];SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=bills;BALANCES=data.balanceDetails||[];
      saveCache();paymentEditing=false;render();ok=true;break;
     }
    }catch(_){}
@@ -870,7 +1064,7 @@ document.addEventListener("click",ev=>{
 
 // Dashboard section visibility is stored locally and does not affect Sheet data.
 const VIEW_KEY="spend_tracker_visible_sections_v1";
-const VIEW_SECTIONS=["hero","addExpense","trendCard","categoryCard","paidFrom","entriesCard","incomeUsage","creditCardPanel","CreditBill","incomeCard"];
+const VIEW_SECTIONS=["hero","addExpense","trendCard","categoryCard","paidFrom","entriesCard","chartsCard","CreditBill","incomeCard","balanceDetails"];
 function readView(){
  try{const saved=JSON.parse(localStorage.getItem(VIEW_KEY)||"null");if(saved&&typeof saved==="object")return Object.fromEntries(VIEW_SECTIONS.map(id=>[id,saved[id]!==false]));}catch(_){}
  return Object.fromEntries(VIEW_SECTIONS.map(id=>[id,true]));
