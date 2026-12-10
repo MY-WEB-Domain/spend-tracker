@@ -91,17 +91,38 @@ html.haspin #lockscreen{display:flex}
 @media(min-width:960px){
 main{max-width:1500px;width:100%;padding:24px 36px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
 main>*{margin:0;min-width:0}
-.top,.mnav,.hero,#paidFrom,#entriesCard,#balanceDetails,#chartsCard,#CreditBill,#incomeCard{grid-column:1/-1}
+.top,.mnav,.hero,#entriesCard,#CreditBill,#incomeCard{grid-column:1/-1}
 #addExpense{grid-column:1/5;grid-row:4}
 #trendCard{grid-column:1/5;grid-row:5;align-self:stretch}
 #categoryCard{grid-column:5/13;grid-row:4/span 2;align-self:stretch}
-#paidFrom{grid-row:6}
 #entriesCard{grid-row:7}
-#balanceDetails{grid-row:8}
+/* Place charts and Balance Amount Details side by side on desktop */
+#chartsCard{grid-column:1/8;grid-row:8;min-width:0}
+#balanceDetails{grid-column:8/13;grid-row:8;min-width:0}
+#paidFrom{grid-column:auto;grid-row:auto;min-width:0}
+#balanceDetails .entry{grid-template-columns:minmax(0,1fr);gap:6px}
+#balanceDetails .entry label.w{grid-column:1/-1}
+#chartsCard,#balanceDetails{padding:12px;margin-bottom:0}
+#chartsCard h2,#balanceDetails h2,#paidFrom h2{margin-bottom:7px}
+#chartsCard .allChartsGrid{gap:10px 14px}
+#chartsCard .allChartsGrid section{padding:3px 0}
+#chartsCard .allChartsGrid section+section{border-top:1px solid var(--bd);padding-top:8px}
+#chartsCard .subhead{font-size:12px;margin-bottom:4px}
+#chartsCard .pielegend{font-size:11px}
+#balanceDetails .balanceSummary{gap:6px;margin:6px 0 9px}
+#balanceDetails .balanceTile{padding:8px 9px;border-radius:10px}
+#balanceDetails .balanceTile small{font-size:11px}
+#balanceDetails .balanceTile b{font-size:17px}
+#balanceDetails input,#balanceDetails select{padding:7px 9px;font-size:13px}
+#balanceDetails button{padding:8px 10px;font-size:13px}
+#paidFrom .chips{gap:6px}
+#paidFrom .chip{padding:8px 9px}
+#paidFrom .chip b{font-size:14px}
+#paidFrom .chip small{font-size:11px}
 #incomeUsage{grid-row:9;width:100%}
 #creditCardPanel{grid-row:10}
-#CreditBill{grid-row:11}
-#incomeCard{grid-row:12}
+#CreditBill{grid-row:10}
+#incomeCard{grid-row:11}
 #incomeUsage .piepair{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}
 #incomeUsage .piepair section{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;column-gap:20px}
 #incomeUsage .piepair .subhead{grid-column:1/-1}
@@ -249,6 +270,81 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
   #dayPanel{flex:0 1 auto;min-width:0;border-radius:24px;padding:10px 13px}
 }
 
+
+/* Balance Amount Details is grouped inside Monthly Credit Card Bills & Payments */
+#balanceDetails{display:block;width:100%;min-width:0}
+#balanceDetails>h2{margin-top:0}
+#balanceDetails .balanceSummary{margin-bottom:14px}
+#balanceDetails .entry{margin-top:12px}
+#CreditBill .balanceEntriesSubsection{width:100%;min-width:0}
+#CreditBill .balanceEntriesSubsection .balanceTableWrap{max-width:100%;overflow-x:auto}
+#CreditBill .balanceEntriesSubsection .balanceFilters{margin-top:14px}
+@media(max-width:700px){#balanceDetails{margin-top:14px}}
+
+
+@media(max-width:959px){
+  #chartsCard,#balanceDetails,#paidFrom{width:100%;grid-column:auto;grid-row:auto;margin-bottom:12px;padding:14px}
+  #balanceDetails .entry{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #chartsCard .allChartsGrid{gap:14px 18px}
+  #chartsCard .allChartsGrid section+section{padding-top:12px}
+}
+
+/* Paid from is displayed inside the Balance Amount Details panel */
+#balanceDetails .paidFromSubsection{
+  min-width:0;
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--bd);
+}
+#balanceDetails .paidFromSubsection h2{
+  margin:0 0 8px;
+  font-size:14px;
+}
+#balanceDetails .paidFromSubsection .chips{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+}
+#balanceDetails .paidFromSubsection .chip{
+  min-width:0;
+  padding:8px 9px;
+  border-radius:10px;
+}
+#balanceDetails .paidFromSubsection .chip small{
+  font-size:11px;
+  overflow-wrap:anywhere;
+}
+#balanceDetails .paidFromSubsection .chip b{font-size:14px}
+#balanceDetails .paidFromSubsection .chip .badge{font-size:10px}
+@media(max-width:480px){
+  #balanceDetails .paidFromSubsection .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+
+/* Balance Amount Details and Paid from as separate panels */
+#paidFrom #modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+#balanceDetails .entry input,#balanceDetails .entry select{width:100%}
+@media(min-width:960px){
+  #chartsCard{grid-column:1/8;grid-row:8;align-self:stretch}
+  #sideCol{grid-column:8/13;grid-row:8;display:flex;flex-direction:column;gap:16px;min-width:0}
+  #sideCol>.card{margin:0;padding:16px}
+  #balanceDetails .entry{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+/* compact balance payments */
+table.balanceTable{min-width:1100px}
+table.balanceTable th,table.balanceTable td{padding:7px 8px}
+table.balanceTable th:nth-child(9),table.balanceTable td:nth-child(9){width:auto;min-width:310px;max-width:none}
+table.balanceTable .balancePayBox{display:flex;align-items:center;gap:6px;width:auto;max-width:none}
+table.balanceTable .balancePayControls .balance-pay-amount{flex:0 0 100px;width:100px;min-width:0;height:36px}
+table.balanceTable .balancePayControls .balance-pay-date{flex:0 0 140px;width:140px;height:36px;color-scheme:light dark}
+table.balanceTable .balance-pay-date::-webkit-datetime-edit{display:block}
+table.balanceTable .balancePayBox .balanceSettle{width:auto;height:36px;padding:0 16px;font-size:12px}
+table.balanceTable .balanceActions{flex-wrap:nowrap}
+@media(min-width:960px){
+  #CreditBill{grid-row:9}
+  #entriesCard{grid-row:10}
+  #incomeCard{grid-row:11}
+}
 </style>
 
 <meta name="theme-color" content="#141514">
@@ -309,39 +405,11 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
     <div id="trendDayDetail" class="trendDayDetail" aria-live="polite">Select a month above, then click any day point to view that day’s spending.</div></details></div>
   <div class="card" id="categoryCard"><h2>Where your money went</h2><div class="donutwrap"><div class="donutColumn"><div id="donut"></div><div class="categoryBars"><h3>Category spending comparison</h3><div id="categoryBarChart"></div></div></div><div class="lgd" id="legend"></div></div></div>
 
-  <div class="card" id="paidFrom"><h2>Paid from</h2><div class="chips" id="modes"></div></div>
+  
 
-  <div class="card" id="entriesCard">
-    <div class="entryHead"><h2>Entries</h2><span id="entryFilterLabel" class="entryFilter">All entries</span><button id="clearEntryFilter" class="g" type="button" hidden>Clear filter ×</button></div>
-    <div class="tabs"><button id="tAll" class="on">All</button><button id="tUn">Unnecessary</button></div>
-    <div id="list"></div><div style="text-align:center;margin-top:6px"><button class="g" id="more"></button></div>
-  </div>
 
-  <div class="card" id="balanceDetails">
-    <h2>Balance Amount Details</h2>
-    <div class="balanceSummary">
-      <div class="balanceTile receive"><small>Amount to receive</small><b id="balanceToReceive">₹0</b></div>
-      <div class="balanceTile give"><small>Amount to give</small><b id="balanceToGive">₹0</b></div>
-    </div>
-    <form class="entry" id="balanceForm">
-      <label>Transaction type<select id="balanceType"><option value="Receive">To Receive</option><option value="Give">To Give</option></select></label>
-      <label>Person name<input id="balanceName" maxlength="100" placeholder="Enter person's name" required></label>
-      <label>Date<input id="balanceDate" type="date" required></label>
-      <label>Amount (₹)<input id="balanceAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
-      <label class="w">Note<input id="balanceNote" maxlength="250" placeholder="Optional description"></label>
-      <button class="p w" id="balanceSubmit" type="submit">Add balance</button>
-      <button class="g w" id="balanceCancelEdit" type="button" hidden>Cancel edit</button>
-    </form>
-    <div class="balanceFilters" id="balanceFilters">
-      <button type="button" class="on" data-balance-filter="All">All</button>
-      <button type="button" data-balance-filter="Receive">To Receive</button>
-      <button type="button" data-balance-filter="Give">To Give</button>
-      <button type="button" data-balance-filter="Pending">Pending</button>
-      <button type="button" data-balance-filter="Settled">Settled</button>
-    </div>
-    <div id="balanceList" class="balanceTableWrap"><p class="mut">Loading balance records…</p></div>
-    <p class="mut status" id="balanceStatus" aria-live="polite">Records are stored separately in Google Sheets and do not affect expense or income totals.</p>
-  </div>
+
+
 
 <div class="card" id="chartsCard">
     <h2>Income &amp; Credit Card Charts</h2>
@@ -358,6 +426,49 @@ svg.donut{width:100%;height:auto;max-width:280px;display:block;margin:0 auto}
     <p class="mut status">Bill amounts are calculated from recorded card expenses after the cycle closes. Enter payments here when you pay the card bill.</p>
     <div id="billHistory" class="billTableWrap"><p class="mut">Loading bill history…</p></div>
     <p class="mut status" id="billStatus" aria-live="polite"></p>
+    
+      <h3 class="subhead" style="margin:18px 0 8px">Balance Entries</h3>
+        <div class="balanceFilters" id="balanceFilters">
+          <button type="button" class="on" data-balance-filter="All">All</button>
+          <button type="button" data-balance-filter="Receive">To Receive</button>
+          <button type="button" data-balance-filter="Give">To Give</button>
+          <button type="button" data-balance-filter="Pending">Pending</button>
+          <button type="button" data-balance-filter="Settled">Settled</button>
+        </div>
+        <div id="balanceList" class="balanceTableWrap"><p class="mut">Loading balance records…</p></div>
+        <p class="mut status" id="balanceStatus" aria-live="polite">Records are stored separately in Google Sheets and do not affect expense or income totals.</p>
+  </div>
+
+  <div id="sideCol">
+  <div class="card" id="balanceDetails">
+    <h2>Balance Amount Details</h2>
+        <div class="balanceSummary">
+          <div class="balanceTile receive"><small>Amount to receive</small><b id="balanceToReceive">₹0</b></div>
+          <div class="balanceTile give"><small>Amount to give</small><b id="balanceToGive">₹0</b></div>
+        </div>
+        <form class="entry" id="balanceForm">
+          <label>Transaction type<select id="balanceType"><option value="Receive">To Receive</option><option value="Give">To Give</option></select></label>
+          <label>Person name<input id="balanceName" maxlength="100" placeholder="Enter person's name" required></label>
+          <label>Date<input id="balanceDate" type="date" required></label>
+          <label>Amount (₹)<input id="balanceAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
+          <label class="w">Note<input id="balanceNote" maxlength="250" placeholder="Optional description"></label>
+          <button class="p w" id="balanceSubmit" type="submit">Add balance</button>
+          <button class="g w" id="balanceCancelEdit" type="button" hidden>Cancel edit</button>
+        </form>
+    </div>
+
+  <div class="card" id="paidFrom">
+    <h2>Paid from</h2>
+    <div class="chips" id="modes"></div>
+  </div>
+  </div><!-- end sideCol -->
+
+  
+
+  <div class="card" id="entriesCard">
+    <div class="entryHead"><h2>Entries</h2><span id="entryFilterLabel" class="entryFilter">All entries</span><button id="clearEntryFilter" class="g" type="button" hidden>Clear filter ×</button></div>
+    <div class="tabs"><button id="tAll" class="on">All</button><button id="tUn">Unnecessary</button></div>
+    <div id="list"></div><div style="text-align:center;margin-top:6px"><button class="g" id="more"></button></div>
   </div>
 
   <div class="card" id="incomeCard">
@@ -632,7 +743,7 @@ function renderCardBillHistory(){
  if(!host)return;
  if(!CARDBILLS.length){host.innerHTML='<p class="mut">No completed billing cycles yet. A bill record will be created automatically after the first cycle closes.</p>';return}
  const rows=[...CARDBILLS].sort((a,b)=>String(b.cycleEnd).localeCompare(String(a.cycleEnd))||String(a.cardName).localeCompare(String(b.cardName)));
- host.innerHTML=`<table class="billTable"><thead><tr><th>Card</th><th>Billing period</th><th>Calculated bill</th><th>Amount paid (₹)</th><th>Payment date</th><th>Status</th><th></th></tr></thead><tbody>${rows.map((b)=>{const paid=Number(b.amountPaid)||0,amount=Number(b.billAmount)||0;const status=paid>=amount&&amount>0?'Paid':paid>0?'Partial':'Unpaid';const cls=status.toLowerCase();return `<tr data-card="${esc(b.cardName)}" data-start="${esc(b.cycleStart)}"><td>${esc(b.cardName)}</td><td>${esc(b.cycleStart)} – ${esc(b.cycleEnd)}</td><td><b>${fmt(amount)}</b></td><td><input class="bill-paid" aria-label="Amount paid for ${esc(b.cardName)} ${esc(b.billingMonth)}" type="number" min="0" max="${amount}" step="0.01" value="${paid}"></td><td><input class="bill-date" aria-label="Payment date for ${esc(b.cardName)} ${esc(b.billingMonth)}" type="date" value="${esc(b.paymentDate||'')}"></td><td><span class="billStatus ${cls}">${status}</span></td><td><button class="p saveBillPayment" type="button">Save</button></td></tr>`}).join('')}</tbody></table>`;
+ host.innerHTML=`<table class="billTable"><thead><tr><th>Card</th><th>Billing period</th><th>Calculated bill</th><th>Amount paid (₹)</th><th>Payment date</th><th>Status</th><th></th></tr></thead><tbody>${rows.map((b)=>{const paid=Number(b.amountPaid)||0,amount=Number(b.billAmount)||0;const status=paid>=amount&&amount>0?'Paid':paid>0?'Partial':'Unpaid';const cls=status.toLowerCase();return `<tr data-card="${esc(b.cardName)}" data-start="${esc(b.cycleStart)}"><td>${esc(b.cardName)}</td><td>${esc(b.cycleStart)} – ${esc(b.cycleEnd)}</td><td><b>${fmt(amount)}</b></td><td><input class="bill-paid" aria-label="Amount paid for ${esc(b.cardName)} ${esc(b.billingMonth)}" type="number" min="0" max="${amount}" step="0.01" value="${Math.round(paid*100)/100}"></td><td><input class="bill-date" aria-label="Payment date for ${esc(b.cardName)} ${esc(b.billingMonth)}" type="date" value="${esc(b.paymentDate||'')}"></td><td><span class="billStatus ${cls}">${status}</span></td><td><button class="p saveBillPayment" type="button">Save</button></td></tr>`}).join('')}</tbody></table>`;
 }
 function balanceOutstanding(b){return Math.max(0,(Number(b.amount)||0)-(Number(b.settled)||0))}
 function renderBalances(){
@@ -647,7 +758,7 @@ function renderBalances(){
  if(!rows.length){$("balanceList").innerHTML='<p class="mut">No balance records for this filter.</p>';return}
  $("balanceList").innerHTML=`<table class="balanceTable"><thead><tr><th>SL No</th><th>Name</th><th>Type</th><th>Date</th><th>Amount</th><th>Settled</th><th>Outstanding</th><th>Last payment</th><th>Update payment</th><th>Actions</th></tr></thead><tbody>${rows.map((b,i)=>{
   const amount=Number(b.amount)||0,settled=Number(b.settled)||0,outstanding=balanceOutstanding(b),status=outstanding<=0?"Settled":"Pending";
-  return `<tr data-balance-row="${esc(b.id)}"><td>${i+1}</td><td><b>${esc(b.name)}</b>${b.note?`<small style="display:block;color:var(--mut)">${esc(b.note)}</small>`:""}</td><td><span class="balanceType ${b.type==="Receive"?"receive":"give"}">${b.type==="Receive"?"To Receive":"To Give"}</span><small style="display:block;color:var(--mut)">${status}</small></td><td>${esc(b.date)}</td><td>${fmt(amount)}</td><td>${fmt(settled)}</td><td><b>${fmt(outstanding)}</b></td><td>${esc(b.lastPaymentDate||"—")}</td><td>${outstanding>0?`<div class="balancePayBox"><div class="balancePayControls"><input class="balance-pay-amount" type="number" min="0.01" max="${outstanding}" step="0.01" placeholder="Amount" aria-label="Payment amount for ${esc(b.name)}"><input class="balance-pay-date" type="date" value="${today}" title="Choose payment date" aria-label="Choose payment date for ${esc(b.name)}"></div><button class="p balanceSettle" type="button">Add payment</button></div>`:"—"}</td><td><div class="balanceActions"><button class="g balanceEdit" type="button">Edit</button><button class="g balanceDelete" type="button">Delete</button></div></td></tr>`;
+  return `<tr data-balance-row="${esc(b.id)}"><td>${i+1}</td><td><b>${esc(b.name)}</b>${b.note?`<small style="display:block;color:var(--mut)">${esc(b.note)}</small>`:""}</td><td><span class="balanceType ${b.type==="Receive"?"receive":"give"}">${b.type==="Receive"?"To Receive":"To Give"}</span><small style="display:block;color:var(--mut)">${status}</small></td><td>${esc(b.date)}</td><td>${fmt(amount)}</td><td>${fmt(settled)}</td><td><b>${fmt(outstanding)}</b></td><td>${esc(b.lastPaymentDate||"—")}</td><td>${outstanding>0?`<div class="balancePayBox"><div class="balancePayControls"><input class="balance-pay-amount" type="number" min="0.01" max="${outstanding}" step="0.01" placeholder="Amount" aria-label="Payment amount for ${esc(b.name)}"><input class="balance-pay-date" type="date" value="${today}" title="Choose payment date" aria-label="Choose payment date for ${esc(b.name)}"></div><button class="p balanceSettle" type="button">Add</button></div>`:"—"}</td><td><div class="balanceActions"><button class="g balanceEdit" type="button">Edit</button><button class="g balanceDelete" type="button">Delete</button></div></td></tr>`;
  }).join("")}</tbody></table>`;
 }
 function resetBalanceForm(){
@@ -1149,5 +1260,110 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 }
 
 </script>
+
+<style>
+#tabbar{display:none}
+@media(max-width:959px){
+  main{padding-bottom:84px}
+  #tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+  #tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;border-top:3px solid transparent;border-radius:0;padding:7px 0 8px;font-size:11px;color:var(--mut)}
+  #tabbar button.on{color:var(--ac);border-top-color:var(--ac);font-weight:600}
+  #tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  main[data-tab] :is(#hero,#addExpense,#trendCard,#categoryCard,#paidFrom,#entriesCard,#balanceDetails,#chartsCard,#CreditBill,#incomeCard){display:none}
+  main[data-tab="home"] :is(#hero,#addExpense,#trendCard,#paidFrom){display:block}
+  main[data-tab="spend"] :is(#categoryCard,#categoryCard){display:block}
+  main[data-tab="entries"] :is(#entriesCard,#entriesCard){display:block}
+  main[data-tab="balance"] :is(#balanceDetails,#CreditBill){display:block}
+  main[data-tab="cards"] :is(#chartsCard,#CreditBill){display:block}
+  main[data-tab="income"] :is(#incomeCard,#incomeCard){display:block}
+  main[data-tab="balance"] #CreditBill>:is(h2,h2+p,#billHistory,#billStatus){display:none}
+  main[data-tab="cards"] #CreditBill>:is(h3,#balanceFilters,#balanceList,#balanceStatus){display:none}
+}
+@media(max-width:759px){
+  #CreditBill{padding:12px 8px}
+  #billHistory table.billTable{display:block;min-width:0;font-size:11px}
+  #billHistory :is(thead,tbody){display:block}
+  #billHistory tr{display:grid;grid-template-columns:minmax(0,1fr) 68px 118px 46px;column-gap:4px;row-gap:3px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd)}
+  #billHistory :is(th,td){display:block;padding:0;border:0;min-width:0}
+  #billHistory td:nth-child(1){grid-area:1/1;font-weight:600}
+  #billHistory td:nth-child(2){grid-area:2/1;color:var(--mut);font-size:10px}
+  #billHistory td:nth-child(3){grid-area:1/2}
+  #billHistory td:nth-child(6){grid-area:2/2}
+  #billHistory td:nth-child(4){grid-area:1/3}
+  #billHistory td:nth-child(5){grid-area:2/3}
+  #billHistory td:nth-child(7){grid-area:1/4/3/5}
+  #billHistory th:nth-child(1){grid-area:1/1}
+  #billHistory th:nth-child(3){grid-area:1/2}
+  #billHistory th:nth-child(4){grid-area:1/3}
+  #billHistory th:is(:nth-child(2),:nth-child(5),:nth-child(6),:nth-child(7)){display:none}
+  #billHistory table.billTable td input{width:100%;height:32px;padding:4px 6px;font-size:12px}
+  #billHistory table.billTable td button{width:100%;padding:8px 0;font-size:11px}
+}
+</style>
+<nav id="tabbar" aria-label="Sections">
+  <button type="button" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"></path></svg>Home</button>
+  <button type="button" data-tab="spend"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9h-9zM15 3.5A9 9 0 0120.500 9H15z"></path></svg>Spend</button>
+  <button type="button" data-tab="entries"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"></path></svg>Entries</button>
+  <button type="button" data-tab="balance"><svg viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"></path></svg>Balance</button>
+  <button type="button" data-tab="cards"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path></svg>Cards</button>
+  <button type="button" data-tab="income"><svg viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v10H5a2 2 0 01-2-2V6a2 2 0 012-2h12M16 14h2"></path></svg>Income</button>
+</nav>
+<script>
+(function(){
+  const nav=document.getElementById("tabbar"),main=document.querySelector("main");
+  const tabs=[...nav.querySelectorAll("button")];
+  function show(name){
+    if(!tabs.some(b=>b.dataset.tab===name))name="home";
+    main.dataset.tab=name;
+    tabs.forEach(b=>{const on=b.dataset.tab===name;b.classList.toggle("on",on);on?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current")});
+    try{localStorage.setItem("spend_tab",name)}catch(_){}
+  }
+  tabs.forEach(b=>b.onclick=()=>{show(b.dataset.tab);window.scrollTo(0,0)});
+  const filter=setEntryFilter;
+  setEntryFilter=function(f,label){if(matchMedia("(max-width:959px)").matches)show("entries");filter(f,label)};
+  let saved;try{saved=localStorage.getItem("spend_tab")}catch(_){}
+  show(saved);
+})();
+</script>
+
+<style id="balanceMobile">
+@media(max-width:959px){
+  main[data-tab="balance"]{display:flex;flex-direction:column}
+  main[data-tab="balance"] #CreditBill{order:1;min-width:0}
+}
+@media(max-width:759px){
+  main[data-tab="balance"] #CreditBill{padding:12px 8px}
+  #balanceList table.balanceTable{display:block;min-width:0;font-size:12px}
+  #balanceList :is(thead,tbody){display:block}
+  #balanceList tr{display:grid;grid-template-columns:minmax(0,1fr) 84px 92px;gap:3px 6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}
+  #balanceList :is(th,td){display:block;width:auto;min-width:0;max-width:none;padding:0;border:0;overflow-wrap:anywhere}
+  #balanceList :is(th,td):nth-child(1){display:none}
+  #balanceList th:is(:nth-child(3),:nth-child(4),:nth-child(6),:nth-child(8),:nth-child(9),:nth-child(10)){display:none}
+  #balanceList th:nth-child(2){grid-area:1/1}
+  #balanceList th:nth-child(5){grid-area:1/2}
+  #balanceList th:nth-child(7){grid-area:1/3}
+  #balanceList td:nth-child(2){grid-area:1/1}
+  #balanceList td:nth-child(3){grid-area:2/1}
+  #balanceList td:nth-child(3) small{display:inline!important;margin-left:5px}
+  #balanceList td:nth-child(4){grid-area:3/1;color:var(--mut);font-size:11px}
+  #balanceList td:nth-child(5){grid-area:1/2}
+  #balanceList td:nth-child(6){grid-area:2/2;color:var(--mut);font-size:11px}
+  #balanceList td:nth-child(6)::before{content:"Paid "}
+  #balanceList td:nth-child(7){grid-area:1/3}
+  #balanceList td:nth-child(8){grid-area:2/3;color:var(--mut);font-size:10px}
+  #balanceList td:nth-child(8)::before{content:"Last "}
+  #balanceList td:nth-child(10){grid-area:3/2/4/4;justify-self:end}
+  #balanceList td:nth-child(9){grid-area:4/1/5/4;margin-top:4px}
+  #balanceList td:nth-child(9):not(:has(input)){display:none}
+  #balanceList .balancePayBox{display:flex;gap:6px;width:100%;max-width:none}
+  #balanceList .balancePayControls{display:flex;flex:1;gap:6px;min-width:0}
+  #balanceList .balancePayBox input.balance-pay-amount{flex:1;width:0;min-width:0;height:34px;padding:4px 8px}
+  #balanceList .balancePayBox input.balance-pay-date{flex:0 0 128px;width:128px;height:34px;padding:4px 6px;font-size:12px;color-scheme:light dark}
+  #balanceList .balance-pay-date::-webkit-datetime-edit{display:block}
+  #balanceList .balancePayBox button.balanceSettle{flex:0 0 auto;width:auto;height:34px;padding:0 10px;font-size:11px}
+  #balanceList .balanceActions{flex-wrap:nowrap}
+  #balanceList .balanceActions button{padding:4px 9px;font-size:11px}
+}
+</style>
 </body>
 </html>
