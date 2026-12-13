@@ -516,9 +516,11 @@ table.balanceTable .balanceActions{flex-wrap:nowrap}
 
 <div id="setup"><div class="setupbox">
   <h2>Connect your Google Sheet</h2>
-  <p class="mut">Paste the deployed Apps Script Web App URL and your private API key. They are stored only in this browser.</p>
+  <p class="mut">Enter the deployed Apps Script Web App URL and either credential, or both. Credentials are stored only in this browser.</p>
   <label>Apps Script Web App URL<input id="apiurl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label>
-  <label>Private API key<input id="apikey" type="password" autocomplete="off" placeholder="Paste your API key"></label>
+  <label>Private API key (optional)<input id="apikey" type="password" autocomplete="off" placeholder="Paste your API key"></label>
+  <label>Custom password (optional)<input id="apipassword" type="password" autocomplete="new-password" placeholder="Enter your custom password"></label>
+  <p class="mut status">At least one credential is required. The API key and custom password are accepted independently by the updated Code.gs.</p>
   <div class="row2"><button class="p" id="saveconfig">Save and connect</button><button class="g" id="cancelconfig">Cancel</button></div>
   <p id="configerr" class="mut status"></p>
 </div></div>
@@ -538,7 +540,7 @@ const COL=["#3b82f6","#f59e0b","#8b5cf6","#ef4444","#0f9d7a","#f97316","#06b6d4"
 const EXTRA=["#14b8a6","#e11d48","#7c3aed","#0ea5e9","#a3e635","#fb7185"];
 const colOf=c=>{const i=CATS.indexOf(c);return i>=0?COL[i]:EXTRA[Math.abs([...String(c)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7))%EXTRA.length]};
 const MODES=["Bank / UPI","Cash","Credit Card MB","Credit Card SG"];
-const SAV="Monthly Savings", DATA_KEY="spend_v2_cache", URL_KEY="spend_v2_url", API_KEY="spend_v2_api", PIN_KEY="spend_pin_v1";
+const SAV="Monthly Savings", DATA_KEY="spend_v2_cache", URL_KEY="spend_v2_url", API_KEY="spend_v2_api", PASSWORD_KEY="spend_v2_password", PIN_KEY="spend_pin_v1";
 let E=[], SAL=[], OI=[], CARDS=[], CARDBILLS=[], BALANCES=[], balanceFilter="All", balanceEditId="", busy=false, paymentEditing=false, lockMode="enter", tempPin="", view="all", showAll=false, incomeFormMonth="", entryFilter=null, trendFocusMonth=null, trendSelectedPoint=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -989,10 +991,11 @@ $("tUn").onclick=()=>{view="un";showAll=false;$("tUn").className="on";$("tAll").
 $("more").onclick=()=>{showAll=!showAll;render()};
 document.querySelector(".menu").addEventListener("click",e=>{if(e.target.tagName==="BUTTON")e.currentTarget.open=false});
 
-function config(){return{url:localStorage.getItem(URL_KEY)||"",key:localStorage.getItem(API_KEY)||""}}
+function config(){return{url:localStorage.getItem(URL_KEY)||"",key:localStorage.getItem(API_KEY)||"",password:localStorage.getItem(PASSWORD_KEY)||""}}
+function hasCredentials(c=config()){return !!(c.key||c.password)}
 function setStatus(s){$("sync").textContent=s}
 function jsonpRead(){
- const c=config();if(!c.url||!c.key)return Promise.reject(new Error("Google Sheets is not configured."));
+ const c=config();if(!c.url||!hasCredentials(c))return Promise.reject(new Error("Google Sheets is not configured. Enter an API key or custom password."));
  return new Promise((resolve,reject)=>{
   const cb="spendCb_"+Date.now()+"_"+Math.random().toString(36).slice(2);
   const script=document.createElement("script");let done=false;
@@ -1000,7 +1003,8 @@ function jsonpRead(){
   window[cb]=data=>data&&data.ok?finish(resolve,data):finish(reject,new Error(data?.error||"Could not read Google Sheets."));
   script.onerror=()=>finish(reject,new Error("Could not reach Apps Script. Check deployment URL and access settings."));
   const timer=setTimeout(()=>finish(reject,new Error("Google Sheets request timed out.")),20000);
-  script.src=c.url+(c.url.includes("?")?"&":"?")+"action=read&key="+encodeURIComponent(c.key)+"&callback="+cb+"&_="+Date.now();
+  const auth=(c.key?"&key="+encodeURIComponent(c.key):"")+(c.password?"&password="+encodeURIComponent(c.password):"");
+  script.src=c.url+(c.url.includes("?")?"&":"?")+"action=read"+auth+"&callback="+cb+"&_="+Date.now();
   document.body.appendChild(script);
  });
 }
@@ -1012,9 +1016,9 @@ async function refreshCloud(silent=false){
  catch(err){setStatus("Sync issue · "+err.message);return false}
 }
 function postForm(action,payload){
- const c=config();if(!c.url||!c.key)throw new Error("Configure your Google Sheets connection first.");
+ const c=config();if(!c.url||!hasCredentials(c))throw new Error("Configure your Google Sheets connection first using an API key or custom password.");
  const form=document.createElement("form");form.method="POST";form.action=c.url;form.target="postframe";form.style.display="none";
- [["action",action],["key",c.key],["payload",JSON.stringify(payload)]].forEach(([name,value])=>{const i=document.createElement("input");i.name=name;i.value=value;form.appendChild(i)});
+ [["action",action],["key",c.key],["password",c.password],["payload",JSON.stringify(payload)]].filter(([name,value])=>name==="action"||name==="payload"||value).forEach(([name,value])=>{const i=document.createElement("input");i.name=name;i.value=value;form.appendChild(i)});
  document.body.appendChild(form);form.submit();form.remove();
 }
 async function writeAndVerify(action,payload,verify){
@@ -1026,7 +1030,7 @@ async function writeAndVerify(action,payload,verify){
    await new Promise(r=>setTimeout(r,i===0?1300:1100));
    try{const data=await jsonpRead();const list=data.entries||[];if(verify(list)){E=list;SAL=data.salary||[];OI=data.otherIncome||[];CARDS=data.creditCards||[];CARDBILLS=data.creditCardBills||[];BALANCES=data.balanceDetails||[];saveCache();render();confirmed=true;break}}catch(_){}
   }
-  setStatus(confirmed?"☁️ Saved and synced · "+new Date().toLocaleTimeString():"Could not confirm save. Check connection, API key and Apps Script deployment; refresh before retrying.");
+  setStatus(confirmed?"☁️ Saved and synced · "+new Date().toLocaleTimeString():"Could not confirm save. Check your API key/custom password and Apps Script deployment; refresh before retrying.");
  }catch(err){setStatus("Save failed · "+err.message)}
  finally{busy=false}
 }
@@ -1123,10 +1127,11 @@ $("impf").onchange=async ev=>{const file=ev.target.files[0];if(!file)return;ev.t
  alert(`Imported ${imported} entries. Skipped ${dup} duplicates and ${bad} invalid rows.`);
 };
 $("settings").onclick=()=>showConfig();
-function showConfig(){const c=config();$("apiurl").value=c.url;$("apikey").value=c.key;$("configerr").textContent="";$("setup").style.display="flex"}
+function showConfig(){const c=config();$("apiurl").value=c.url;$("apikey").value=c.key;$("apipassword").value=c.password;$("configerr").textContent="";$("setup").style.display="flex"}
 $("cancelconfig").onclick=()=>$("setup").style.display="none";
-$("saveconfig").onclick=async()=>{const url=$("apiurl").value.trim(),key=$("apikey").value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)||!key){$("configerr").textContent="Enter a valid deployed /exec URL and API key.";return}
- localStorage.setItem(URL_KEY,url);localStorage.setItem(API_KEY,key);$("setup").style.display="none";await refreshCloud()};
+$("saveconfig").onclick=async()=>{const url=$("apiurl").value.trim(),key=$("apikey").value.trim(),password=$("apipassword").value;
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)||(!key&&!password)){$("configerr").textContent="Enter a valid deployed /exec URL and at least one credential (API key or custom password).";return}
+ localStorage.setItem(URL_KEY,url);localStorage.setItem(API_KEY,key);localStorage.setItem(PASSWORD_KEY,password);$("setup").style.display="none";await refreshCloud()};
 async function H(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("st:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const getPin=()=>{try{return localStorage.getItem(PIN_KEY)}catch(_){return null}};
 function updatePinButton(){
@@ -1206,7 +1211,7 @@ async function start(){
  // Decide about the PIN lock first, before any network wait, so it never flashes when disabled.
  if(getPin())showLock("enter");else unlock();
  render();
- if(!config().url||!config().key){showConfig();setStatus("Setup required · connect Google Sheets")}
+ if(!config().url||!hasCredentials()){showConfig();setStatus("Setup required · connect Google Sheets")}
  else await refreshCloud();
  setInterval(()=>{if(document.visibilityState==="visible"&&!busy&&!paymentEditing&&config().url)refreshCloud(true)},15000);
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!paymentEditing&&config().url)refreshCloud(true)});
